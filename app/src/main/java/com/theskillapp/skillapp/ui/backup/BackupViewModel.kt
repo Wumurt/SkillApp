@@ -12,7 +12,6 @@ import com.theskillapp.skillapp.model.LoadingState
 import com.theskillapp.skillapp.shared.lifecycle.SingleLiveEvent
 import com.theskillapp.skillapp.shared.lifecycle.SingleLiveEventWithoutData
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,12 +47,12 @@ abstract class BackupViewModel(
     val backupResult: LiveData<PerformBackupUseCase.Result> get() = _backupResult
     private val _backupResult = SingleLiveEvent<PerformBackupUseCase.Result>()
 
-    val configuration = configurationManager
-        .configuration
+    private val savedConfiguration = configurationManager.configuration
+    val configuration = savedConfiguration
         .stateIn(viewModelScope, SharingStarted.Eagerly, Configuration.Failure(BackupRepository.Result.Failure.NotConfigured))
 
     fun createBackup() = scope.launch {
-        val configuration = configuration.first()
+        val configuration = savedConfiguration.first()
         if (configuration is Configuration.Failure) return@launch
 
         _isCreatingBackup.value = true
@@ -67,7 +66,7 @@ abstract class BackupViewModel(
     open fun onAttemptedToGoToRestoreBackupScreenWhenNotConfigured(configuration: Configuration.Failure) {}
 
     fun goToRestore() = viewModelScope.launch {
-        when (val configuration = configuration.first()) {
+        when (val configuration = savedConfiguration.first()) {
             is Configuration.Failure -> onAttemptedToGoToRestoreBackupScreenWhenNotConfigured(configuration)
             is Configuration.Success -> _goToRestoreBackupScreen.call()
         }
