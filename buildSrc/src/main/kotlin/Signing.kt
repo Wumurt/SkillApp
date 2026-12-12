@@ -1,7 +1,8 @@
 @Suppress("unused")
 object Signing {
-    const val keyPath = "../new.jks"
-    const val storePassword = "12345678"
-    const val keyAlias = "mykey"
-    const val keyPassword = "12345678"
+    val keyPath = System.getenv("SKILLAPP_KEYSTORE")
+        ?: "${System.getProperty("user.home")}/keystores/skillapp-wumurt-release.jks"
+    const val keyAlias = "skillapp"
+    val storePassword = System.getenv("SKILLAPP_STORE_PASSWORD")
+    val keyPassword = System.getenv("SKILLAPP_KEY_PASSWORD")
 }

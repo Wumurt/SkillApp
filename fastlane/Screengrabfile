@@ -1,5 +1,5 @@
-app_package_name('com.theskillapp.skillapp')
-tests_package_name('com.theskillapp.skillapp.test')
+app_package_name('io.github.wumurt.skillapp')
+tests_package_name('io.github.wumurt.skillapp.test')
 use_tests_in_packages(['com.theskillapp.skillapp.screenshots'])
 
 app_apk_path('./app/build/outputs/apk/debug/app-debug.apk')
