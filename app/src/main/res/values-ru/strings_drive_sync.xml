@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="google_drive_sync">Синхронизация через Google Диск</string>
+    <string name="drive_connect">Подключить аккаунт Google</string>
+    <string name="drive_connect_summary">Синхронизируйте навыки, группы, историю и статистику между устройствами.</string>
+    <string name="drive_account">Аккаунт Google</string>
+    <string name="drive_status">Состояние синхронизации</string>
+    <string name="drive_sync_now">Синхронизировать сейчас</string>
+    <string name="drive_versions">История версий</string>
+    <string name="drive_disconnect">Отключить</string>
+    <string name="drive_disconnect_message">Отключить синхронизацию через Google Диск на этом устройстве?</string>
+    <string name="drive_connected">Подключено</string>
+    <string name="drive_working">Синхронизация с Google Диском…</string>
+    <string name="drive_synced">Синхронизировано</string>
+    <string name="drive_conflict">Изменения пересекаются. Откройте историю и выберите версию.</string>
+    <string name="drive_local_changed">Данные на устройстве изменились во время синхронизации. Повторите попытку.</string>
+    <string name="drive_active_timer">Остановите таймеры, чтобы применить изменения с Google Диска.</string>
+    <string name="drive_remote_changed">В облаке появилась новая версия. Снова откройте историю версий.</string>
+    <string name="drive_play_services_required">Для синхронизации нужны сервисы Google Play.</string>
+    <string name="drive_authorization_failed">Не удалось войти в Google. Повторите подключение и проверьте настройки OAuth для этой сборки.</string>
+    <string name="drive_sync_failed">Не удалось синхронизировать данные. Проверьте подключение и повторите попытку.</string>
+    <string name="drive_device_version">Данные на этом устройстве</string>
+    <string name="drive_current_version">Текущая версия в облаке (%1$s)</string>
+    <string name="drive_saved_version">Сохранённая версия (%1$s)</string>
+    <string name="drive_choose_version_message">Использовать эту версию для синхронизации? Остальные версии сохранятся в истории.</string>
+    <string name="drive_use_version">Использовать версию</string>
+</resources>

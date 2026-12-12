@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="google_drive_sync">Google Drive sync</string>
+    <string name="drive_connect">Connect a Google account</string>
+    <string name="drive_connect_summary">Sync skills, groups, history and statistics across devices.</string>
+    <string name="drive_account">Google account</string>
+    <string name="drive_status">Sync status</string>
+    <string name="drive_sync_now">Sync now</string>
+    <string name="drive_versions">Version history</string>
+    <string name="drive_disconnect">Disconnect</string>
+    <string name="drive_disconnect_message">Disconnect Google Drive sync on this device?</string>
+    <string name="drive_connected">Connected</string>
+    <string name="drive_working">Syncing with Google Drive…</string>
+    <string name="drive_synced">Synced</string>
+    <string name="drive_conflict">Changes overlap. Open version history to choose a version.</string>
+    <string name="drive_local_changed">Data on this device changed during sync. Try syncing again.</string>
+    <string name="drive_active_timer">Stop running timers before applying changes from Google Drive.</string>
+    <string name="drive_remote_changed">A new cloud version arrived. Review version history again.</string>
+    <string name="drive_play_services_required">Google Play services are required for Drive sync.</string>
+    <string name="drive_authorization_failed">Google authorization failed. Try connecting again and check the OAuth configuration for this build.</string>
+    <string name="drive_sync_failed">Google Drive sync failed. Check your connection and try again.</string>
+    <string name="drive_device_version">Data on this device</string>
+    <string name="drive_current_version">Current cloud version (%1$s)</string>
+    <string name="drive_saved_version">Saved version (%1$s)</string>
+    <string name="drive_choose_version_message">Use this version for synchronization? Other versions will remain in version history.</string>
+    <string name="drive_use_version">Use version</string>
+</resources>

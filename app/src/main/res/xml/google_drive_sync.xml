@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:iconSpaceReserved="false">
+
+    <Preference
+        android:key="drive_account"
+        android:title="@string/drive_connect"
+        app:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="drive_status"
+        android:selectable="false"
+        android:title="@string/drive_status"
+        app:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="drive_sync_now"
+        android:title="@string/drive_sync_now"
+        app:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="drive_versions"
+        android:title="@string/drive_versions"
+        app:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="drive_disconnect"
+        android:title="@string/drive_disconnect"
+        app:iconSpaceReserved="false" />
+</PreferenceScreen>

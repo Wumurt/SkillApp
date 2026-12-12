@@ -75,6 +75,12 @@
         android:label="@string/local_backup"
         tools:layout="@layout/shared_storage_backup_frag" />
 
+    <fragment
+        android:id="@+id/google_drive_sync_fragment_dest"
+        android:name="com.theskillapp.skillapp.ui.sync.GoogleDriveSyncFragment"
+        android:label="@string/google_drive_sync"
+        tools:layout="@xml/google_drive_sync" />
+
     <action
         android:id="@+id/action_to_restoreBackupFragment"
         app:destination="@id/restore_backup_fragment_dest" />

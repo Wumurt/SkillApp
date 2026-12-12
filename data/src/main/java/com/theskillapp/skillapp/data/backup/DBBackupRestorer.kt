@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.theskillapp.skillapp.data.db.AppDatabase
 import com.theskillapp.skillapp.domain.model.BackupData
 import com.theskillapp.skillapp.domain.repository.BackupRestorer
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -15,6 +16,8 @@ class DBBackupRestorer @Inject constructor(
         try {
             doRestore(data)
             return BackupRestorer.Result.Success
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Throwable) {
             e.printStackTrace()
             return BackupRestorer.Result.Failure(e)
@@ -24,18 +27,6 @@ class DBBackupRestorer @Inject constructor(
     private suspend fun doRestore(data: BackupData) {
         val backup = Json.decodeFromString<DBBackupData>(data.contents)
 
-        db.withTransaction {
-            db.skillDao().deleteAll()
-            db.skillDao().insert(backup.skills)
-
-            db.recordsDao().deleteAll()
-            db.recordsDao().insert(backup.records)
-
-            db.skillGroupDao().deleteAll()
-            db.skillGroupDao().insert(backup.groups)
-
-            db.statsDao().deleteAll()
-            db.statsDao().insert(backup.stats)
-        }
+        db.withTransaction { db.replaceBackup(backup) }
     }
 }

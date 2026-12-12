@@ -38,6 +38,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
             findNavController().navigateAnimated(R.id.shared_storage_backup_fragment_dest)
         }
 
+        setOnPreferenceClickedListener("google_drive_sync", failIfPreferenceNotFound = true) {
+            findNavController().navigateAnimated(R.id.google_drive_sync_fragment_dest)
+        }
+
         findPreference<Preference>("day_start_time")!!.summaryProvider = DayStartTimeSummaryProvider()
 
         setOnPreferenceClickedListener("introduction") {

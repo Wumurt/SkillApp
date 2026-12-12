@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TimerDao {
+    @Query("SELECT EXISTS(SELECT 1 FROM timers)")
+    suspend fun hasActiveTimers(): Boolean
+
     @Query("SELECT * FROM timers")
     fun getAll(): Flow<List<DBTimer>>
 

@@ -1,5 +1,7 @@
 package com.theskillapp.skillapp.di
 
+import androidx.room.withTransaction
+import com.theskillapp.skillapp.data.db.AppDatabase
 import com.theskillapp.skillapp.domain.usecase.backup.PerformBackupUseCase
 import com.theskillapp.skillapp.domain.usecase.backup.PerformBackupUseCaseImpl
 import com.theskillapp.skillapp.domain.usecase.backup.RestoreBackupUseCase
@@ -34,6 +36,7 @@ import com.theskillapp.skillapp.domain.usecase.stats.GetStatsUseCase
 import com.theskillapp.skillapp.domain.usecase.stats.GetStatsUseCaseImpl
 import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
@@ -71,14 +74,19 @@ interface UseCaseModule {
     fun provideUpdateOrderUseCase(useCase: UpdateOrderUseCaseImpl): UpdateOrderUseCase
 
     @Binds
-    fun provideEditRecordUseCase(useCase: EditRecordUseCaseImpl): EditRecordUseCase
-
-    @Binds
-    fun provideDeleteRecordUseCase(useCase: DeleteRecordUseCaseImpl): DeleteRecordUseCase
-
-    @Binds
     fun provideGetHistoryUseCase(useCase: GetHistoryUseCaseImpl): GetHistoryUseCase
 
-    @Binds
-    fun provideAddRecordUseCase(useCase: AddRecordUseCaseImpl): AddRecordUseCase
+    companion object {
+        @Provides
+        fun provideEditRecordUseCase(db: AppDatabase, useCase: EditRecordUseCaseImpl): EditRecordUseCase =
+            EditRecordUseCase { id, change -> db.withTransaction { useCase.change(id, change) } }
+
+        @Provides
+        fun provideDeleteRecordUseCase(db: AppDatabase, useCase: DeleteRecordUseCaseImpl): DeleteRecordUseCase =
+            DeleteRecordUseCase { id -> db.withTransaction { useCase.run(id) } }
+
+        @Provides
+        fun provideAddRecordUseCase(db: AppDatabase, useCase: AddRecordUseCaseImpl): AddRecordUseCase =
+            AddRecordUseCase { record -> db.withTransaction { useCase.run(record) } }
+    }
 }

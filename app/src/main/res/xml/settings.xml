@@ -19,6 +19,11 @@
             android:key="local_backup"
             android:title="@string/local_backup" />
 
+        <Preference
+            android:icon="@drawable/ic_backup_translucent"
+            android:key="google_drive_sync"
+            android:title="@string/google_drive_sync" />
+
         <com.theskillapp.skillapp.shared.settings.TimePickerPreference
             android:icon="@drawable/ic_clock"
             android:title="@string/day_start_time"

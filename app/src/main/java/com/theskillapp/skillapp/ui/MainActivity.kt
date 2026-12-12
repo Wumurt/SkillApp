@@ -14,6 +14,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.graphics.Insets
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.theskillapp.skillapp.databinding.MainActBinding
 import com.theskillapp.skillapp.domain.stopwatch.Stopwatch
 import com.theskillapp.skillapp.ui.intro.FirstRunIntro
@@ -22,7 +25,9 @@ import com.theskillapp.skillapp.shared.hardware.hideKeyboard
 import com.theskillapp.skillapp.shared.extensions.findNavHostFragment
 import com.theskillapp.skillapp.shared.navigation.switchedTabs
 import com.theskillapp.skillapp.shared.navigation.topLevelDestinationIds
+import com.theskillapp.skillapp.sync.GoogleDriveSync
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -37,6 +42,9 @@ class MainActivity : AppCompatActivity(),
 
     @Inject
     lateinit var introUtil: IntroUtil
+
+    @Inject
+    internal lateinit var driveSync: GoogleDriveSync
 
     private val appBarConfiguration = AppBarConfiguration(topLevelDestinationIds)
 
@@ -57,6 +65,12 @@ class MainActivity : AppCompatActivity(),
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
         setupNavController()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { driveSync.automatic() }
+                driveSync.watchLocalChanges()
+            }
+        }
     }
     
     private fun dealWithEdgeToEdge(binding: MainActBinding) {

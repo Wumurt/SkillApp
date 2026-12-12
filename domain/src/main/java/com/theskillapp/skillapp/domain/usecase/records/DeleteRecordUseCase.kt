@@ -1,5 +1,5 @@
 package com.theskillapp.skillapp.domain.usecase.records
 
-interface DeleteRecordUseCase {
+fun interface DeleteRecordUseCase {
     suspend fun run(id: Int)
 }

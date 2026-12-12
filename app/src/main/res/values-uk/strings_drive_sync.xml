@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="google_drive_sync">Синхронізація через Google Диск</string>
+    <string name="drive_connect">Підключити обліковий запис Google</string>
+    <string name="drive_connect_summary">Синхронізуйте навички, групи, історію та статистику між пристроями.</string>
+    <string name="drive_account">Обліковий запис Google</string>
+    <string name="drive_status">Стан синхронізації</string>
+    <string name="drive_sync_now">Синхронізувати зараз</string>
+    <string name="drive_versions">Історія версій</string>
+    <string name="drive_disconnect">Відключити</string>
+    <string name="drive_disconnect_message">Відключити синхронізацію через Google Диск на цьому пристрої?</string>
+    <string name="drive_connected">Підключено</string>
+    <string name="drive_working">Синхронізація з Google Диском…</string>
+    <string name="drive_synced">Синхронізовано</string>
+    <string name="drive_conflict">Зміни перетинаються. Відкрийте історію та виберіть версію.</string>
+    <string name="drive_local_changed">Дані на пристрої змінилися під час синхронізації. Спробуйте ще раз.</string>
+    <string name="drive_active_timer">Зупиніть таймери, щоб застосувати зміни з Google Диска.</string>
+    <string name="drive_remote_changed">У хмарі з’явилася нова версія. Відкрийте історію версій ще раз.</string>
+    <string name="drive_play_services_required">Для синхронізації потрібні сервіси Google Play.</string>
+    <string name="drive_authorization_failed">Не вдалося ввійти в Google. Спробуйте підключитися ще раз і перевірте налаштування OAuth для цієї збірки.</string>
+    <string name="drive_sync_failed">Не вдалося синхронізувати дані. Перевірте підключення та спробуйте ще раз.</string>
+    <string name="drive_device_version">Дані на цьому пристрої</string>
+    <string name="drive_current_version">Поточна версія у хмарі (%1$s)</string>
+    <string name="drive_saved_version">Збережена версія (%1$s)</string>
+    <string name="drive_choose_version_message">Використати цю версію для синхронізації? Інші версії залишаться в історії.</string>
+    <string name="drive_use_version">Використати версію</string>
+</resources>
