@@ -17,6 +17,7 @@ import com.theskillapp.skillapp.shared.extensions.setTheme
 import com.theskillapp.skillapp.shared.fragment.showTimePicker
 import com.theskillapp.skillapp.shared.settings.DayStartTimeSummaryProvider
 import com.theskillapp.skillapp.shared.settings.TimePickerPreference
+import com.theskillapp.skillapp.shared.time.CLOCK_STYLE_KEY
 import dagger.hilt.android.AndroidEntryPoint
 import com.mikepenz.aboutlibraries.LibsBuilder
 import com.theskillapp.skillapp.BuildConfig
@@ -49,7 +50,12 @@ class SettingsFragment : PreferenceFragmentCompat() {
             findNavController().navigateAnimated(R.id.google_drive_sync_fragment_dest)
         }
 
-        findPreference<Preference>("day_start_time")!!.summaryProvider = DayStartTimeSummaryProvider()
+        val dayStart = requireNotNull(findPreference<TimePickerPreference>("day_start_time"))
+        dayStart.summaryProvider = DayStartTimeSummaryProvider()
+        findPreference<ListPreference>(CLOCK_STYLE_KEY)?.setOnPreferenceChangeListener { _, _ ->
+            listView.post { dayStart.summaryProvider = DayStartTimeSummaryProvider() }
+            true
+        }
 
         setOnPreferenceClickedListener("introduction") {
             FirstRunIntro.show(requireActivity())

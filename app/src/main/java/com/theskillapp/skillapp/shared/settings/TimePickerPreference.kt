@@ -3,6 +3,7 @@ package com.theskillapp.skillapp.shared.settings
 import android.content.Context
 import android.util.AttributeSet
 import androidx.preference.DialogPreference
+import com.theskillapp.skillapp.shared.time.displayDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -18,7 +19,7 @@ class TimePickerPreference : DialogPreference {
             notifyChanged()
         }
 
-    val formattedValue get() = value.format(formatter)
+    val formattedValue get() = context.displayDateTime.time(value)
 
     private val formatter = DateTimeFormatter.ofPattern("HH:mm")
 

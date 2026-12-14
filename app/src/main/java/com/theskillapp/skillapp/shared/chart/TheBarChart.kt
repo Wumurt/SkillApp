@@ -19,6 +19,7 @@ import com.theskillapp.skillapp.shared.displayColor
 import com.theskillapp.skillapp.shared.chart.valueformatter.DateRangeValueFormatter
 import com.theskillapp.skillapp.shared.extensions.primaryColor
 import com.theskillapp.skillapp.shared.extensions.textColor
+import com.theskillapp.skillapp.shared.time.displayDateTime
 import kotlinx.parcelize.Parcelize
 
 class TheBarChart : BarChart, TheChart<BarChartData> {
@@ -219,7 +220,7 @@ class TheBarChart : BarChart, TheChart<BarChartData> {
     }
 
     private fun updateInterval(data: BarChartData) {
-        xAxis.valueFormatter = DateRangeValueFormatter(data.interval)
+        xAxis.valueFormatter = DateRangeValueFormatter(data.interval, context.displayDateTime)
         // todo too concrete
         viewPortHandler.setScaleXRange(
             if (data.entries.size < 7) 1f..1f

@@ -16,7 +16,7 @@ import com.theskillapp.skillapp.domain.usecase.backup.RestoreBackupUseCase.Resto
 import com.theskillapp.skillapp.shared.dialog.showDialog
 import com.theskillapp.skillapp.shared.dialog.showSnackbar
 import com.theskillapp.skillapp.shared.dialog.showToast
-import com.theskillapp.skillapp.shared.util.dateTimeFormatter
+import com.theskillapp.skillapp.shared.time.displayDateTime
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -39,7 +39,7 @@ class BackupViewHolder @AssistedInject constructor(
     private val _backup = MutableLiveData<Backup>()
     val backup: LiveData<Backup> get() = _backup
 
-    val backupCreationDate = backup.map { backup -> dateTimeFormatter.format(backup.creationDate) }
+    val backupCreationDate = backup.map { backup -> itemView.context.displayDateTime.dateTime(backup.creationDate) }
 
     init {
         binding.viewHolder = this

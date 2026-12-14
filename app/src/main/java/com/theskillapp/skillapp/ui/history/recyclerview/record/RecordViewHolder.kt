@@ -80,8 +80,9 @@ class RecordViewHolder @AssistedInject constructor(
 
     private fun showChangeDateDialog() {
         fragmentManager.showDatePicker(
+            context,
             viewModel.record.value!!.date,
-            viewModel::changeRecordDate,
+            onSelected = viewModel::changeRecordDate,
         )
     }
 

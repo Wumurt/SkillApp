@@ -14,6 +14,23 @@
             android:title="@string/theme"
             app:useSimpleSummaryProvider="true" />
 
+        <ListPreference
+            android:defaultValue="Iso"
+            android:entries="@array/display_date_entries"
+            android:entryValues="@array/display_date_values"
+            android:key="display_date_style"
+            android:title="@string/display_date_format"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="Iso"
+            android:entries="@array/display_clock_entries"
+            android:entryValues="@array/display_clock_values"
+            android:icon="@drawable/ic_clock"
+            android:key="display_clock_style"
+            android:title="@string/display_time_format"
+            app:useSimpleSummaryProvider="true" />
+
         <Preference
             android:icon="@drawable/ic_backup_translucent"
             android:key="local_backup"

@@ -3,6 +3,7 @@ package com.theskillapp.skillapp.model.formatter.daterange
 import android.content.Context
 import com.theskillapp.skillapp.domain.model.StatisticInterval
 import com.theskillapp.skillapp.shared.time.DateFormatter
+import com.theskillapp.skillapp.shared.time.DisplayDateTime
 import java.time.LocalDate
 
 abstract class DateRangeFormatter {
@@ -17,6 +18,6 @@ abstract class DateRangeFormatter {
         return _format(range, dateFormatter, context)
     }
 
-    abstract fun format(date: LocalDate): String
+    internal abstract fun axisLabel(date: LocalDate, display: DisplayDateTime): String
     protected abstract fun _format(range: ClosedRange<LocalDate>, dateFormatter: DateFormatter, context: Context): String
 }

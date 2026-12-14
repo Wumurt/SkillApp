@@ -4,7 +4,7 @@ import android.content.Context
 import com.theskillapp.skillapp.R
 import com.theskillapp.skillapp.domain.model.Backup
 import com.theskillapp.skillapp.model.LoadingState
-import com.theskillapp.skillapp.shared.util.dateTimeFormatter
+import com.theskillapp.skillapp.shared.time.displayDateTime
 import com.theskillapp.skillapp.shared.util.toMinutesPartCompat
 import java.time.Duration
 
@@ -12,7 +12,7 @@ fun LoadingState<Backup?>.format(context: Context): String {
     return when (this) {
         is LoadingState.Success -> {
             if (this.value == null) context.getString(R.string.no_backup_found)
-            else dateTimeFormatter.format(this.value.creationDate)
+            else context.displayDateTime.dateTime(this.value.creationDate)
         }
         is LoadingState.Loading -> context.getString(R.string.loading_last_backup)
         is LoadingState.Error -> context.getString(R.string.failed_to_load_last_backup_date)

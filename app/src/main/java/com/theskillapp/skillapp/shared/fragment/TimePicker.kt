@@ -1,7 +1,6 @@
 package com.theskillapp.skillapp.shared.fragment
 
 import android.content.Context
-import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.core.content.edit
 import androidx.fragment.app.FragmentManager
@@ -12,6 +11,7 @@ import com.google.android.material.timepicker.TimeFormat
 import com.google.android.material.timepicker.TimeFormat.CLOCK_12H
 import com.google.android.material.timepicker.TimeFormat.CLOCK_24H
 import com.theskillapp.skillapp.data.extensions.sharedPrefs
+import com.theskillapp.skillapp.shared.time.uses24HourClock
 import java.time.LocalTime
 
 fun FragmentManager.showTimePicker(
@@ -38,13 +38,8 @@ fun FragmentManager.showTimePicker(
 }
 
 @TimeFormat
-fun getPreferredTimeFormat(context: Context): Int {
-    if (DateFormat.is24HourFormat(context)) {
-        return CLOCK_24H
-    }
-
-    return CLOCK_12H
-}
+fun getPreferredTimeFormat(context: Context): Int =
+    if (context.uses24HourClock()) CLOCK_24H else CLOCK_12H
 
 @InputMode
 private fun getPreferredInputMode(context: Context): Int {

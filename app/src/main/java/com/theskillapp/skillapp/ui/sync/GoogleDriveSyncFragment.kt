@@ -27,8 +27,8 @@ import com.theskillapp.skillapp.sync.SyncHistory
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import java.text.DateFormat
-import java.util.Date
+import com.theskillapp.skillapp.shared.time.displayDateTime
+import java.time.ZoneId
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -186,10 +186,10 @@ class GoogleDriveSyncFragment : PreferenceFragmentCompat() {
 
     private fun showVersions(history: SyncHistory) {
         val email = driveSync.state.value.account ?: return
-        val dateFormat = DateFormat.getDateTimeInstance()
+        val display = requireContext().displayDateTime
         val revisions = history.revisions
         val labels = listOf(getString(R.string.drive_device_version)) + revisions.map { revision ->
-            val date = dateFormat.format(Date(revision.createdAt.toEpochMilli()))
+            val date = display.dateTime(revision.createdAt.atZone(ZoneId.systemDefault()).toLocalDateTime())
             val label = if (revision.id in history.headIds) R.string.drive_current_version else R.string.drive_saved_version
             getString(label, date)
         }

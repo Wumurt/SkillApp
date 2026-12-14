@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="display_date_format">Формат дати</string>
+    <string name="display_time_format">Формат часу</string>
+    <string name="display_date_iso">ISO (2026-12-14)</string>
+    <string name="display_date_day_first">Спочатку день (14.12.2026)</string>
+    <string name="display_date_month_first">Спочатку місяць (12/14/2026)</string>
+    <string name="display_date_localized">Мова пристрою</string>
+    <string name="display_clock_iso">ISO (19:45)</string>
+    <string name="display_clock_twelve_hour">12 годин (7:45 PM)</string>
+    <string name="display_clock_device">Налаштування пристрою</string>
+</resources>

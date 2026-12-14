@@ -4,13 +4,14 @@ import android.content.Context
 import com.theskillapp.skillapp.R
 import com.theskillapp.skillapp.domain.model.StatisticInterval
 import com.theskillapp.skillapp.shared.time.DateFormatter
+import com.theskillapp.skillapp.shared.time.DisplayDateTime
 import java.time.LocalDate
 
 object YearFormatter : DateRangeFormatter() {
     override val interval = StatisticInterval.Yearly
     override val currentDateRangeStringResId = R.string.this_year
 
-    override fun format(date: LocalDate): String {
+    override fun axisLabel(date: LocalDate, display: DisplayDateTime): String {
         return date.year.toString()
     }
 
