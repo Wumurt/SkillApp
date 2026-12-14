@@ -69,6 +69,10 @@ Release tags use the format `vMAJOR.MINOR.PATCH`, for example `v4.6.0`. Attach t
 
 Open **Productivity > Activity calendar** and choose a skill and a period. **Last 365 days** includes today. **This year** runs from January 1 through today. Scroll across weeks in the year views and tap any day to see its total and entries. Use **Intensity** to set the three thresholds that divide nonempty days into four shades for that skill. Enter minutes for time skills and meters for distance skills. Custom thresholds are included in backups and Google Drive sync.
 
+Choose **All skills** to see color bands for the skills you practiced each day. The detail below the calendar shows each skill and its own units. To add a color, open the skill color picker and use **Custom color**. Colors added to the palette are available for other skills on the device.
+
+Use **Settings > Date format** and **Time format** to change how dates and clock times are displayed. The default is ISO with dates like `2026-12-14` and 24-hour time like `19:45`.
+
 ## Privacy
 
 SkillApp stores your activity on your device. If you connect Google Drive, it sends your skills, groups, history and statistics to the app's private folder in your Google account. SkillApp contacts GitHub to check for releases and to download updates you select. Update requests send no activity data.

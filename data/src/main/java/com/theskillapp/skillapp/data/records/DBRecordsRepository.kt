@@ -11,6 +11,7 @@ import com.theskillapp.skillapp.domain.repository.RecordsRepository
 import com.theskillapp.skillapp.shared.util.mapList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import javax.inject.Inject
@@ -44,7 +45,11 @@ class DBRecordsRepository @Inject constructor(
     }
 
     override fun getRecordsOnDay(skillId: Id, date: LocalDate) =
-        recordsDao.getRecordsOnDay(skillId, date).mapList(DBRecord::mapToDomain)
+        getRecordsOnDay(listOf(skillId), date)
+
+    override fun getRecordsOnDay(skillIds: List<Id>, date: LocalDate): Flow<List<Record>> =
+        if (skillIds.isEmpty()) flowOf(emptyList())
+        else recordsDao.getRecordsOnDay(skillIds, date).mapList(DBRecord::mapToDomain)
 
     override fun getLatestRecordForSkillWithId(id: Id): Flow<Record?> {
         return recordsDao.getLatestRecordForSkillWithId(id).map { record ->

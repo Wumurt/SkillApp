@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="calendar_all_skills">Усі навички</string>
+    <string name="calendar_all_legend">Кольори смуг відповідають навичкам. Натисни на день, щоб побачити подробиці.</string>
+    <string name="calendar_skill_amount">%1$s · %2$s</string>
     <string name="skill_color_pastel_lavender">Пастельний лавандовий</string>
     <string name="skill_color_pastel_peach">Пастельний персиковий</string>
     <string name="skill_color_pastel_mint">Пастельний м’ятний</string>
@@ -10,6 +13,12 @@
     <string name="skill_color_channel_red">Червоний канал</string>
     <string name="skill_color_channel_green">Зелений канал</string>
     <string name="skill_color_channel_blue">Синій канал</string>
+    <plurals name="calendar_active_skills">
+        <item quantity="one">%d активна навичка</item>
+        <item quantity="few">%d активні навички</item>
+        <item quantity="many">%d активних навичок</item>
+        <item quantity="other">%d активної навички</item>
+    </plurals>
     <string name="calendar_period">Період</string>
     <string name="calendar_month">Місяць</string>
     <string name="calendar_last_365">Останні 365 днів</string>

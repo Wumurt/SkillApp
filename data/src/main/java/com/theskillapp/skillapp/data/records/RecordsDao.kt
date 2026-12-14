@@ -21,10 +21,13 @@ interface RecordsDao : BaseDao<DBRecord> {
 
     @Query("""
         SELECT records.*, skills.name as recordName FROM records JOIN skills ON skills.id = records.skillId
-        WHERE records.skillId = :skillId AND records.date = :date
+        WHERE records.skillId IN (:skillIds) AND records.date = :date
         ORDER BY records.startTime DESC, records.id DESC
     """)
-    fun getRecordsOnDay(skillId: Id, date: LocalDate): Flow<List<DBRecord>>
+    fun getRecordsOnDay(skillIds: List<Id>, date: LocalDate): Flow<List<DBRecord>>
+
+    fun getRecordsOnDay(skillId: Id, date: LocalDate): Flow<List<DBRecord>> =
+        getRecordsOnDay(listOf(skillId), date)
 
     @Query("SELECT * FROM records WHERE id = :id")
     fun getRecordById(id: Int): Flow<DBRecord?>

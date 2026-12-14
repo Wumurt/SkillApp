@@ -2,6 +2,8 @@ package com.theskillapp.skillapp.ui.statistics.calendar
 
 import com.theskillapp.skillapp.domain.model.ActivityThresholds
 import com.theskillapp.skillapp.domain.model.MeasurementUnit
+import com.theskillapp.skillapp.domain.model.Skill
+import com.theskillapp.skillapp.domain.model.SkillStatistic
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -39,6 +41,21 @@ internal fun activityThresholds(unit: MeasurementUnit<*>): List<Long> = when (un
 
 internal fun activityLevel(count: Long, thresholds: List<Long>): Int =
     if (count <= 0) 0 else 1 + thresholds.count { count >= it }
+
+internal data class DailySkillActivity(val skill: Skill, val amount: Long, val level: Int)
+
+internal fun activityByDate(rows: List<SkillStatistic>): Map<LocalDate, Map<Int, Long>> =
+    rows.groupBy { it.statistic.date }.mapValues { (_, day) ->
+        day.associate { it.skillId to it.statistic.count }
+    }
+
+internal fun dailySkillActivity(skills: List<Skill>, amounts: Map<Int, Long>): List<DailySkillActivity> =
+    skills.mapNotNull { skill ->
+        val amount = amounts[skill.id] ?: return@mapNotNull null
+        if (amount <= 0) return@mapNotNull null
+        val thresholds = skill.activityThresholds?.asList() ?: activityThresholds(skill.unit)
+        DailySkillActivity(skill, amount, activityLevel(amount, thresholds))
+    }
 
 internal fun calendarWeeks(range: ClosedRange<LocalDate>, firstDay: DayOfWeek): List<List<LocalDate?>> {
     val start = range.start.minusDays((range.start.dayOfWeek.value - firstDay.value).mod(7).toLong())

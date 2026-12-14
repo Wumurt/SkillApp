@@ -40,41 +40,42 @@ internal class ActivityCalendarViewModel @Inject constructor(
     private val period = savedState.getStateFlow(PERIOD, CalendarPeriod.Month.name)
     private val selection = combine(skills.getSkills(), savedState.getStateFlow<Int?>(SKILL, null), date, period, currentDay) {
             available, selectedId, isoDate, periodName, today ->
-        val skill = available.find { it.id == selectedId }
-            ?: available.firstOrNull { it.unit == MeasurementUnit.Millis }
-            ?: available.firstOrNull()
+        val allSkills = selectedId == ALL_SKILLS
+        val skill = if (allSkills) null else {
+            available.find { it.id == selectedId }
+                ?: available.firstOrNull { it.unit == MeasurementUnit.Millis }
+                ?: available.firstOrNull()
+        }
         val mode = CalendarPeriod.valueOf(periodName)
         val selected = LocalDate.parse(isoDate)
         val range = mode.dates(selected, today)
-        Selection(available, skill, selected.coerceIn(range.start, range.endInclusive), mode, range)
+        Selection(available, skill, allSkills, selected.coerceIn(range.start, range.endInclusive), mode, range)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000),
-        Selection(emptyList(), null, today, CalendarPeriod.Month, CalendarPeriod.Month.dates(today, today)))
+        Selection(emptyList(), null, false, today, CalendarPeriod.Month, CalendarPeriod.Month.dates(today, today)))
 
     private val periodStats = selection.map { it.periodRequest }.distinctUntilChanged().flatMapLatest { request ->
-        val skillId = request.skillId
-        if (skillId == null) flowOf(request to emptyMap())
-        else stats.getStats(skillId, request.range).map { rows ->
-            request to rows.associate { it.date to it.count }
-        }
+        if (request.skillIds.isEmpty()) flowOf(request to emptyMap())
+        else stats.getStatsBySkill(request.skillIds, request.range).map { request to activityByDate(it) }
     }
 
     private val dayRecords = selection.map { it.dayRequest }.distinctUntilChanged().flatMapLatest { request ->
-        val skillId = request.skillId
-        if (skillId == null) flowOf(request to emptyList())
-        else records.getRecordsOnDay(skillId, request.date).map { request to it }
+        if (request.skillIds.isEmpty()) flowOf(request to emptyList())
+        else records.getRecordsOnDay(request.skillIds, request.date).map { request to it }
     }
 
     val state = combine(selection, periodStats, dayRecords) { current, period, day ->
         State(
-            current.skills, current.skill, current.date,
+            current.skills, current.skill, current.allSkills, current.date,
             current.period, current.range,
             period.second.takeIf { current.periodRequest == period.first }.orEmpty(),
             day.second.takeIf { current.dayRequest == day.first }.orEmpty(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000),
-        State(emptyList(), null, today, CalendarPeriod.Month, CalendarPeriod.Month.dates(today, today)))
+        State(emptyList(), null, false, today, CalendarPeriod.Month, CalendarPeriod.Month.dates(today, today)))
 
     fun selectSkill(id: Int) { savedState[SKILL] = id }
+
+    fun selectAllSkills() { savedState[SKILL] = ALL_SKILLS }
 
     fun refreshToday() {
         val previous = today
@@ -100,23 +101,25 @@ internal class ActivityCalendarViewModel @Inject constructor(
     fun moveMonth(months: Long) = selectDate(LocalDate.parse(date.value).plusMonths(months))
 
     private data class Selection(
-        val skills: List<Skill>, val skill: Skill?, val date: LocalDate,
+        val skills: List<Skill>, val skill: Skill?, val allSkills: Boolean, val date: LocalDate,
         val period: CalendarPeriod, val range: ClosedRange<LocalDate>,
     ) {
-        val periodRequest = PeriodRequest(skill?.id, range)
-        val dayRequest = DayRequest(skill?.id, date)
+        private val skillIds = (if (allSkills) skills else listOfNotNull(skill)).map { it.id }.sorted()
+        val periodRequest = PeriodRequest(skillIds, range)
+        val dayRequest = DayRequest(skillIds, date)
     }
 
-    private data class PeriodRequest(val skillId: Int?, val range: ClosedRange<LocalDate>)
-    private data class DayRequest(val skillId: Int?, val date: LocalDate)
+    private data class PeriodRequest(val skillIds: List<Int>, val range: ClosedRange<LocalDate>)
+    private data class DayRequest(val skillIds: List<Int>, val date: LocalDate)
 
     data class State(
         val skills: List<Skill>,
         val skill: Skill?,
+        val allSkills: Boolean,
         val date: LocalDate,
         val period: CalendarPeriod,
         val range: ClosedRange<LocalDate>,
-        val totals: Map<LocalDate, Long> = emptyMap(),
+        val totals: Map<LocalDate, Map<Int, Long>> = emptyMap(),
         val records: List<Record> = emptyList(),
     )
 
@@ -124,5 +127,6 @@ internal class ActivityCalendarViewModel @Inject constructor(
         const val DATE = "activity_calendar_date"
         const val SKILL = "activity_calendar_skill"
         const val PERIOD = "activity_calendar_period"
+        const val ALL_SKILLS = 0
     }
 }

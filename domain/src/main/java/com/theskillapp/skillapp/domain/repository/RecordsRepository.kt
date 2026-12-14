@@ -9,6 +9,7 @@ import java.time.LocalDate
 interface RecordsRepository {
     fun getRecordsBySkillIds(skillIds: List<Id>): Flow<PagingData<Record>>
     fun getRecordsOnDay(skillId: Id, date: LocalDate): Flow<List<Record>>
+    fun getRecordsOnDay(skillIds: List<Id>, date: LocalDate): Flow<List<Record>>
     fun getRecord(id: Int): Flow<Record?>
     fun getLatestRecordForSkillWithId(id: Id): Flow<Record?>
 

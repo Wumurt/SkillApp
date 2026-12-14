@@ -2,6 +2,9 @@ package com.theskillapp.skillapp.ui.statistics.calendar
 
 import com.theskillapp.skillapp.domain.model.MeasurementUnit
 import com.theskillapp.skillapp.domain.model.ActivityThresholds
+import com.theskillapp.skillapp.domain.model.Skill
+import com.theskillapp.skillapp.domain.model.SkillStatistic
+import com.theskillapp.skillapp.domain.model.Statistic
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import java.time.DayOfWeek
@@ -67,5 +70,25 @@ class ActivityCalendarTest : FunSpec({
         parseThresholds(listOf("5", "10", ""), 60_000L) shouldBe null
         parseThresholds(listOf("5", "10", Long.MAX_VALUE.toString()), 60_000L) shouldBe null
         parseThresholds(listOf("3", "7", "12"), 1L) shouldBe ActivityThresholds(3, 7, 12)
+    }
+
+    test("one day retains separate skill colors, units, and intensity levels") {
+        val date = LocalDate.of(2026, 12, 14)
+        val time = Skill("English", MeasurementUnit.Millis, 0, 0, id = 1, color = 0xFFEE7733.toInt())
+        val pages = Skill("Reading", MeasurementUnit.Pages, 0, 0, id = 2,
+            activityThresholds = ActivityThresholds(4, 8, 12))
+        val zero = Skill("Drawing", MeasurementUnit.Millis, 0, 0, id = 3)
+        val totals = activityByDate(listOf(
+            SkillStatistic(2, Statistic(date, 9)),
+            SkillStatistic(1, Statistic(date, 45 * 60_000L)),
+            SkillStatistic(3, Statistic(date, 0)),
+            SkillStatistic(1, Statistic(date.plusDays(1), 1000)),
+        ))
+        dailySkillActivity(listOf(time, pages, zero), totals.getValue(date)) shouldBe listOf(
+            DailySkillActivity(time, 45 * 60_000L, 2),
+            DailySkillActivity(pages, 9, 3),
+        )
+        dailySkillActivity(listOf(zero), totals.getValue(date)) shouldBe emptyList()
+        totals[date.plusDays(1)] shouldBe mapOf(1 to 1000L)
     }
 })

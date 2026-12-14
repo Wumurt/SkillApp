@@ -8,10 +8,13 @@ import com.theskillapp.skillapp.data.skill.SkillDao
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.beInstanceOf
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
 
 class RecordsDaoTest {
     private lateinit var db: AppDatabase
@@ -39,6 +42,22 @@ class RecordsDaoTest {
         loadResult should beInstanceOf<PagingSource.LoadResult.Page<*, *>>()
         val data = (loadResult as PagingSource.LoadResult.Page).data
         data[0].recordName shouldBe "Skill name"
+    }
+
+    @Test
+    fun getsOneDayOfRecordsForMultipleSkillsWithTheirNames() = runBlocking {
+        val date = LocalDate.of(2026, 12, 14)
+        skillDao.insert(listOf(skill.copy(id = 1), skill.copy(id = 2, name = "Reading"), skill.copy(id = 3)))
+        recordsDao.insert(listOf(
+            record.copy(id = 1, skillId = 1, date = date, startTime = LocalTime.of(10, 0)),
+            record.copy(id = 2, skillId = 2, date = date, startTime = LocalTime.of(15, 0)),
+            record.copy(id = 3, skillId = 1, date = date.plusDays(1)),
+            record.copy(id = 4, skillId = 3, date = date),
+        ))
+
+        val matches = recordsDao.getRecordsOnDay(listOf(1, 2), date).first()
+        matches.map { it.id } shouldBe listOf(2, 1)
+        matches.map { it.recordName } shouldBe listOf("Reading", "Skill name")
     }
 
     companion object {

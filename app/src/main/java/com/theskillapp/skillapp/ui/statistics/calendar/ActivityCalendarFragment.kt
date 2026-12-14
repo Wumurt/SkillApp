@@ -1,9 +1,9 @@
 package com.theskillapp.skillapp.ui.statistics.calendar
 
-import android.app.DatePickerDialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.content.res.ColorStateList
 import android.os.Bundle
@@ -34,16 +34,17 @@ import com.theskillapp.skillapp.shared.Dimension.Companion.dp
 import com.theskillapp.skillapp.shared.colorDot
 import com.theskillapp.skillapp.shared.displayColor
 import com.theskillapp.skillapp.shared.extensions.getColorAttributeValue
+import com.theskillapp.skillapp.shared.extensions.primaryColor
 import com.theskillapp.skillapp.shared.extensions.textColor
+import com.theskillapp.skillapp.shared.fragment.showDatePicker
 import com.theskillapp.skillapp.shared.showColorOptions
+import com.theskillapp.skillapp.shared.time.DisplayDateTime
+import com.theskillapp.skillapp.shared.time.displayDateTime
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -94,10 +95,12 @@ class ActivityCalendarFragment : Fragment(R.layout.activity_calendar_frag) {
             val state = viewModel.state.value
             requireContext().showColorOptions(
                 R.string.calendar_filter,
-                state.skills.map { it.name },
-                state.skills.map { it.displayColor },
-                state.skills.indexOf(state.skill),
-            ) { viewModel.selectSkill(state.skills[it].id) }
+                listOf(getString(R.string.calendar_all_skills)) + state.skills.map { it.name },
+                listOf(null) + state.skills.map { it.displayColor },
+                if (state.allSkills) 0 else state.skills.indexOf(state.skill) + 1,
+            ) { index ->
+                if (index == 0) viewModel.selectAllSkills() else viewModel.selectSkill(state.skills[index - 1].id)
+            }
         }
         binding.previousMonth.setOnClickListener { viewModel.moveMonth(-1) }
         binding.nextMonth.setOnClickListener { viewModel.moveMonth(1) }
@@ -144,26 +147,29 @@ class ActivityCalendarFragment : Fragment(R.layout.activity_calendar_frag) {
         state: ActivityCalendarViewModel.State,
     ) {
         val skill = state.skill
-        binding.emptySkills.isVisible = skill == null
-        binding.skillFilter.isVisible = skill != null
-        binding.calendarContent.isVisible = skill != null
-        if (skill == null) return
+        val hasSkills = state.skills.isNotEmpty()
+        binding.emptySkills.isVisible = !hasSkills
+        binding.skillFilter.isVisible = hasSkills
+        binding.calendarContent.isVisible = hasSkills
+        if (!hasSkills) return
 
-        val color = skill.displayColor
-        val unit = skill.unit.mapToUI()
-        val thresholds = skill.activityThresholds?.asList() ?: activityThresholds(skill.unit)
         val context = requireContext()
+        val display = context.displayDateTime
+        val color = skill?.displayColor ?: context.primaryColor
+        val unit = skill?.unit?.mapToUI()
+        val thresholds = skill?.let { it.activityThresholds?.asList() ?: activityThresholds(it.unit) }.orEmpty()
         val surface = ColorUtils.setAlphaComponent(
             context.getColorAttributeValue(com.google.android.material.R.attr.colorSurface), 255,
         )
         val neutral = ColorUtils.compositeColors(ColorUtils.setAlphaComponent(context.textColor, 26), surface)
         val shades = listOf(neutral) +
-            listOf(.24f, .43f, .65f, .88f).map { ColorUtils.blendARGB(surface, color, it) }
-        val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
-        binding.skillFilter.text = skill.name
-        binding.skillFilter.contentDescription = getString(R.string.calendar_filter_label, skill.name)
+            listOf(.24f, .43f, .65f, .88f).map { ColorUtils.blendARGB(surface, visibleColor(color, surface), it) }
+        val filterName = skill?.name ?: getString(R.string.calendar_all_skills)
+        binding.skillFilter.text = filterName
+        binding.skillFilter.contentDescription = getString(R.string.calendar_filter_label, filterName)
         binding.skillFilter.iconTint = null
-        binding.skillFilter.icon = context.colorDot(color)
+        binding.skillFilter.icon = skill?.let { context.colorDot(color) }
+        binding.calendarThresholds.isVisible = skill != null
         binding.calendarPeriod.setText(periodLabels[state.period.ordinal])
         val monthly = state.period == CalendarPeriod.Month
         binding.previousMonth.isVisible = monthly
@@ -173,20 +179,20 @@ class ActivityCalendarFragment : Fragment(R.layout.activity_calendar_frag) {
         binding.annualGrid.isVisible = !monthly
         val visibleCells = if (monthly) {
             annualGrid = null
-            binding.chooseMonth.text = state.date.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
+            binding.chooseMonth.text = display.month(state.date)
             cells.zip(calendarDays(YearMonth.from(state.date), firstDay)).mapNotNull { (cell, date) ->
                 cell.isVisible = date != null
                 date?.let { it to cell }
             }
         } else {
-            val rangeFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
             binding.chooseMonth.text = getString(R.string.calendar_date_span,
-                state.range.start.format(rangeFormat), state.range.endInclusive.format(rangeFormat))
-            annualCells(binding, state, firstDay)
+                display.date(state.range.start), display.date(state.range.endInclusive))
+            annualCells(binding, state, firstDay, display)
         }
         visibleCells.forEach { (date, cell) ->
-            val count = state.totals[date] ?: 0L
-            val shade = shades[activityLevel(count, thresholds)]
+            val totals = state.totals[date].orEmpty()
+            val count = skill?.let { totals[it.id] } ?: 0L
+            val shade = if (state.allSkills) neutral else shades[activityLevel(count, thresholds)]
             val selected = date == state.date
             val foreground = contrastingText(shade)
             cell.text = if (monthly) date.dayOfMonth.toString() else ""
@@ -198,26 +204,52 @@ class ActivityCalendarFragment : Fragment(R.layout.activity_calendar_frag) {
                 viewModel.today -> color
                 else -> null
             }
+            val activity = if (state.allSkills) dailySkillActivity(state.skills, totals) else emptyList()
+            val base = tile(shade, outline)
+            val content = if (activity.isEmpty()) base else LayerDrawable(arrayOf(base, SkillBandsDrawable(
+                activity.map { entry ->
+                    val opacity = .46f + entry.level * .135f
+                    ColorUtils.blendARGB(surface, visibleColor(entry.skill.displayColor, surface), opacity)
+                },
+                inset = pixels(3).toFloat(),
+                height = if (monthly) pixels(8).toFloat() else null,
+                radius = pixels(3).toFloat(),
+                gap = pixels(1).toFloat(),
+            )))
             cell.background = RippleDrawable(
                 ColorStateList.valueOf(ColorUtils.setAlphaComponent(foreground, 40)),
-                tile(shade, outline), null,
+                content, null,
             )
+            cell.setPadding(0, 0, 0, if (monthly && state.allSkills) pixels(8) else 0)
+            val summary = if (unit != null) amount(count, unit)
+                else activity.joinToString(", ", transform = ::describeSkillActivity)
+                    .ifEmpty { getString(R.string.calendar_no_records) }
             cell.contentDescription = getString(
-                R.string.calendar_day_label, date.format(dateFormatter), amount(count, unit),
+                R.string.calendar_day_label, display.date(date), summary,
             )
             cell.setOnClickListener { viewModel.selectDate(date) }
         }
 
-        renderLegend(binding.legend, thresholds, shades, unit)
-        binding.dayTitle.text = state.date.format(dateFormatter)
-        binding.dayTotal.text = amount(state.totals[state.date] ?: 0L, unit)
-        renderRecords(binding.dayRecords, state.records)
+        binding.legend.isVisible = unit != null
+        binding.allSkillsLegend.isVisible = state.allSkills
+        binding.dayTitle.text = display.date(state.date)
+        if (skill != null) {
+            val skillUnit = skill.unit.mapToUI()
+            renderLegend(binding.legend, thresholds, shades, skillUnit)
+            binding.dayTotal.text = amount(state.totals[state.date]?.get(skill.id) ?: 0L, skillUnit)
+            renderRecords(binding.dayRecords, state.records, display)
+        } else {
+            val activity = dailySkillActivity(state.skills, state.totals[state.date].orEmpty())
+            binding.dayTotal.text = resources.getQuantityString(R.plurals.calendar_active_skills, activity.size, activity.size)
+            renderAllSkills(binding.dayRecords, activity, state.records, display)
+        }
     }
 
     private fun annualCells(
         binding: ActivityCalendarFragBinding,
         state: ActivityCalendarViewModel.State,
         firstDay: DayOfWeek,
+        display: DisplayDateTime,
     ): List<Pair<LocalDate, TextView>> {
         val current = annualGrid
         if (current != null && current.range == state.range) {
@@ -234,7 +266,7 @@ class ActivityCalendarFragment : Fragment(R.layout.activity_calendar_frag) {
                 column.addView(textCell().apply {
                     minHeight = 0
                     textSize = 11f
-                    text = month?.month?.getDisplayName(TextStyle.SHORT, locale).orEmpty()
+                    text = month?.let(display::monthLabel).orEmpty()
                     isSingleLine = true
                 }, LinearLayout.LayoutParams(-1, pixels(24)))
                 week.forEach { date ->
@@ -300,23 +332,52 @@ class ActivityCalendarFragment : Fragment(R.layout.activity_calendar_frag) {
         }
     }
 
-    private fun renderRecords(view: LinearLayout, records: List<Record>) {
-        val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
-        val lines = records.map { record ->
-            val count = amount(record.count, record.unit.mapToUI())
-            record.timeRange?.let { range ->
-                getString(R.string.calendar_record_with_time, range.start.format(time), range.endInclusive.format(time), count)
-            } ?: count
-        }.ifEmpty { listOf(getString(R.string.calendar_no_records)) }
+    private fun renderRecords(view: LinearLayout, records: List<Record>, display: DisplayDateTime) {
         view.removeAllViews()
-        lines.forEach { line ->
-            view.addView(TextView(requireContext()).apply {
-                TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_MaterialComponents_Body1)
-                setPadding(0, pixels(6), 0, pixels(6))
-                text = line
+        if (records.isEmpty()) view.addView(recordLine(getString(R.string.calendar_no_records)))
+        else records.forEach { view.addView(recordLine(describeRecord(it, display))) }
+    }
+
+    private fun renderAllSkills(
+        view: LinearLayout, activity: List<DailySkillActivity>, records: List<Record>, display: DisplayDateTime,
+    ) {
+        view.removeAllViews()
+        if (activity.isEmpty()) view.addView(recordLine(getString(R.string.calendar_no_records)))
+        val recordsBySkill = records.groupBy { it.skillId }
+        activity.forEach { entry ->
+            view.addView(recordLine(describeSkillActivity(entry)).apply {
+                setTypeface(null, Typeface.BOLD)
+                setCompoundDrawablesRelative(requireContext().colorDot(entry.skill.displayColor), null, null, null)
+                compoundDrawablePadding = pixels(8)
+                ViewCompat.setAccessibilityHeading(this, true)
             })
+            recordsBySkill[entry.skill.id].orEmpty().forEach { record ->
+                view.addView(recordLine(describeRecord(record, display)).apply {
+                    setPaddingRelative(pixels(22), pixels(6), 0, pixels(6))
+                })
+            }
         }
     }
+
+    private fun describeSkillActivity(entry: DailySkillActivity): String =
+        getString(R.string.calendar_skill_amount, entry.skill.name, amount(entry.amount, entry.skill.unit.mapToUI()))
+
+    private fun describeRecord(record: Record, display: DisplayDateTime): String {
+        val count = amount(record.count, record.unit.mapToUI())
+        return record.timeRange?.let { range ->
+            getString(R.string.calendar_record_with_time, display.time(range.start), display.time(range.endInclusive), count)
+        } ?: count
+    }
+
+    private fun recordLine(label: String) = TextView(requireContext()).apply {
+        TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_MaterialComponents_Body1)
+        setPadding(0, pixels(6), 0, pixels(6))
+        text = label
+    }
+
+    private fun visibleColor(color: Int, surface: Int): Int =
+        if (ColorUtils.calculateContrast(color, surface) >= 1.2) color
+        else ColorUtils.blendARGB(color, contrastingText(surface), .25f)
 
     private fun amount(count: Long, unit: UiMeasurementUnit): String =
         if (unit.domainCounterpart == MeasurementUnit.Millis && count % 60_000 != 0L) {
@@ -324,16 +385,10 @@ class ActivityCalendarFragment : Fragment(R.layout.activity_calendar_frag) {
         } else unit.toLongString(count, requireContext())
 
     private fun showDatePicker(state: ActivityCalendarViewModel.State) {
-        val date = state.date
-        val dialog = DatePickerDialog(requireContext(), { _, year, month, day ->
-            viewModel.selectDate(LocalDate.of(year, month + 1, day))
-        }, date.year, date.monthValue - 1, date.dayOfMonth)
-        if (state.period != CalendarPeriod.Month) {
-            val zone = ZoneId.systemDefault()
-            dialog.datePicker.minDate = state.range.start.atStartOfDay(zone).toInstant().toEpochMilli()
-            dialog.datePicker.maxDate = state.range.endInclusive.atStartOfDay(zone).toInstant().toEpochMilli()
-        }
-        dialog.show()
+        childFragmentManager.showDatePicker(
+            requireContext(), state.date, state.range.takeUnless { state.period == CalendarPeriod.Month },
+            viewModel::selectDate,
+        )
     }
 
     private fun tile(color: Int, outline: Int? = null) = GradientDrawable().apply {

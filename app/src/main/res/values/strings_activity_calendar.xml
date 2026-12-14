@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="calendar_all_skills">All skills</string>
+    <string name="calendar_all_legend">Each strip uses a skill color. Tap a day to see the breakdown.</string>
+    <string name="calendar_skill_amount">%1$s · %2$s</string>
     <string name="skill_color_pastel_lavender">Pastel lavender</string>
     <string name="skill_color_pastel_peach">Pastel peach</string>
     <string name="skill_color_pastel_mint">Pastel mint</string>
@@ -10,6 +13,10 @@
     <string name="skill_color_channel_red">Red channel</string>
     <string name="skill_color_channel_green">Green channel</string>
     <string name="skill_color_channel_blue">Blue channel</string>
+    <plurals name="calendar_active_skills">
+        <item quantity="one">%d active skill</item>
+        <item quantity="other">%d active skills</item>
+    </plurals>
     <string name="calendar_period">Period</string>
     <string name="calendar_month">Month</string>
     <string name="calendar_last_365">Last 365 days</string>
