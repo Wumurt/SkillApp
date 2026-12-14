@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="skill_color_pastel_lavender">Пастельный лавандовый</string>
+    <string name="skill_color_pastel_peach">Пастельный персиковый</string>
+    <string name="skill_color_pastel_mint">Пастельный мятный</string>
+    <string name="skill_color_pastel_sky">Пастельный голубой</string>
+    <string name="skill_color_custom">Свой цвет</string>
+    <string name="skill_color_hex">HEX-цвет (#RRGGBB)</string>
+    <string name="skill_color_hex_invalid">Укажи шесть знаков HEX, например #A9D7F3.</string>
+    <string name="skill_color_channel_red">Красный канал</string>
+    <string name="skill_color_channel_green">Зелёный канал</string>
+    <string name="skill_color_channel_blue">Синий канал</string>
     <string name="calendar_period">Период</string>
     <string name="calendar_month">Месяц</string>
     <string name="calendar_last_365">Последние 365 дней</string>

@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="skill_color_pastel_lavender">Пастельний лавандовий</string>
+    <string name="skill_color_pastel_peach">Пастельний персиковий</string>
+    <string name="skill_color_pastel_mint">Пастельний м’ятний</string>
+    <string name="skill_color_pastel_sky">Пастельний блакитний</string>
+    <string name="skill_color_custom">Власний колір</string>
+    <string name="skill_color_hex">HEX-колір (#RRGGBB)</string>
+    <string name="skill_color_hex_invalid">Введи шість знаків HEX, наприклад #A9D7F3.</string>
+    <string name="skill_color_channel_red">Червоний канал</string>
+    <string name="skill_color_channel_green">Зелений канал</string>
+    <string name="skill_color_channel_blue">Синій канал</string>
     <string name="calendar_period">Період</string>
     <string name="calendar_month">Місяць</string>
     <string name="calendar_last_365">Останні 365 днів</string>

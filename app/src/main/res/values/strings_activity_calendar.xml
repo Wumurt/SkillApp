@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="skill_color_pastel_lavender">Pastel lavender</string>
+    <string name="skill_color_pastel_peach">Pastel peach</string>
+    <string name="skill_color_pastel_mint">Pastel mint</string>
+    <string name="skill_color_pastel_sky">Pastel sky</string>
+    <string name="skill_color_custom">Custom color</string>
+    <string name="skill_color_hex">HEX color (#RRGGBB)</string>
+    <string name="skill_color_hex_invalid">Enter a six-digit HEX color, for example #A9D7F3.</string>
+    <string name="skill_color_channel_red">Red channel</string>
+    <string name="skill_color_channel_green">Green channel</string>
+    <string name="skill_color_channel_blue">Blue channel</string>
     <string name="calendar_period">Period</string>
     <string name="calendar_month">Month</string>
     <string name="calendar_last_365">Last 365 days</string>
