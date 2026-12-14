@@ -9,6 +9,9 @@ import com.theskillapp.skillapp.databinding.AddskillFragBinding
 import com.theskillapp.skillapp.model.UiMeasurementUnit
 import com.theskillapp.skillapp.model.mapToDomain
 import com.theskillapp.skillapp.shared.DataBindingFragment
+import com.theskillapp.skillapp.shared.Dimension.Companion.dp
+import com.theskillapp.skillapp.shared.colorDot
+import com.theskillapp.skillapp.shared.showSkillColorPicker
 import com.theskillapp.skillapp.shared.fragment.observe
 import com.theskillapp.skillapp.shared.transition.createMaterialContainerTransform
 import com.theskillapp.skillapp.shared.extensions.setup
@@ -31,6 +34,14 @@ class AddSkillFragment : DataBindingFragment<AddskillFragBinding>() {
     override fun onBindingCreated(binding: AddskillFragBinding, savedInstanceState: Bundle?) {
         super.onBindingCreated(binding, savedInstanceState)
         binding.viewModel = viewModel
+        binding.skillColor.setOnClickListener {
+            requireContext().showSkillColorPicker(viewModel.color.value) { viewModel.color.value = it }
+        }
+        observe(viewModel.color) { color ->
+            binding.skillColor.iconTint = null
+            binding.skillColor.iconSize = 14.dp.toPx(requireContext())
+            binding.skillColor.icon = color?.let { requireContext().colorDot(it) }
+        }
 
         val values = UiMeasurementUnit.values().map { unit -> getString(unit.nameResId) }
         binding.unitSelectionSelect.setup(values)

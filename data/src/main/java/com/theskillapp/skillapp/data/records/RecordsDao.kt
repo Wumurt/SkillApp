@@ -7,6 +7,7 @@ import androidx.room.Transaction
 import com.theskillapp.skillapp.data.db.BaseDao
 import com.theskillapp.skillapp.domain.model.Id
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 
 @Dao
 interface RecordsDao : BaseDao<DBRecord> {
@@ -17,6 +18,13 @@ interface RecordsDao : BaseDao<DBRecord> {
         ORDER BY records.date DESC, records.id DESC"""
     )
     fun getRecords(): PagingSource<Int, DBRecord>
+
+    @Query("""
+        SELECT records.*, skills.name as recordName FROM records JOIN skills ON skills.id = records.skillId
+        WHERE records.skillId = :skillId AND records.date = :date
+        ORDER BY records.startTime DESC, records.id DESC
+    """)
+    fun getRecordsOnDay(skillId: Id, date: LocalDate): Flow<List<DBRecord>>
 
     @Query("SELECT * FROM records WHERE id = :id")
     fun getRecordById(id: Int): Flow<DBRecord?>

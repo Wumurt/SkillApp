@@ -6,18 +6,15 @@ import com.github.mikephil.charting.highlight.Highlight
 import com.theskillapp.skillapp.domain.model.Goal
 import com.theskillapp.skillapp.domain.model.MeasurementUnit
 import com.theskillapp.skillapp.domain.model.Skill
-import com.theskillapp.skillapp.domain.model.SkillSelectionCriteria.*
-import com.theskillapp.skillapp.domain.model.Statistic
 import com.theskillapp.skillapp.domain.model.StatisticInterval
 import com.theskillapp.skillapp.domain.repository.SkillRepository
+import com.theskillapp.skillapp.domain.repository.StatsRepository
 import com.theskillapp.skillapp.domain.time.DateProvider
 import com.theskillapp.skillapp.domain.usecase.skill.GetSkillsAndSkillGroupsUseCase
-import com.theskillapp.skillapp.domain.usecase.stats.GetStatsUseCase
 import com.theskillapp.skillapp.model.BarChartData
 import com.theskillapp.skillapp.model.PieChartData
 import com.theskillapp.skillapp.model.UiStatisticInterval
 import com.theskillapp.skillapp.model.UiStatisticInterval.Companion.mapToUI
-import com.theskillapp.skillapp.shared.util.sumByLong
 import com.theskillapp.skillapp.shared.chart.SkillPieEntry.Companion.toSkillPieEntries
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -27,12 +24,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import com.theskillapp.skillapp.domain.model.SkillSelectionCriteria as Criteria
 
 class ChartDataImpl @AssistedInject constructor(
-    private val getStats: GetStatsUseCase,
+    private val statsRepository: StatsRepository,
     private val skillRepository: SkillRepository,
     private val getSkillsAndSkillGroups: GetSkillsAndSkillGroupsUseCase,
     private val dateProvider: DateProvider,
@@ -47,10 +45,6 @@ class ChartDataImpl @AssistedInject constructor(
 ) : ChartData {
     private val _interval = MutableStateFlow(StatisticInterval.Daily)
     override val interval = _interval.map { it.mapToUI() }.asLiveData()
-
-    private val statisticsByInterval by lazy {
-        StatisticInterval.values().associateBy({ it }, ::getStatistics)
-    }
 
     override val barChartHighlight = MutableStateFlow<Highlight?>(null)
     override val pieChartHighlight = MutableStateFlow<Highlight?>(null)
@@ -76,25 +70,20 @@ class ChartDataImpl @AssistedInject constructor(
         .asLiveData()
 
     override val barChartData = state.flatMapLatest { state ->
-        statisticsByInterval[state.interval]!!.map { stats ->
-            makeBarChartData(state, stats)
+        skillRepository.getSkills(state.criteria).flatMapLatest { skills ->
+            if (skills.isEmpty()) flowOf(null)
+            else statsRepository.getStatsBySkill(skills.map { it.id }, state.dateRangeForStatistics).map { stats ->
+                BarChartData.fromSkills(
+                    state.interval, stats, skills, state.unit, state.goal, state.dateRangeForStatistics,
+                )
+            }
         }
     }.asLiveData()
-
-    private fun makeBarChartData(state: State, stats: List<Statistic>): BarChartData? {
-        return BarChartData.from(state.interval, stats, state.unit, state.goal, state.dateRangeForStatistics)
-    }
 
     override fun setInterval(interval: UiStatisticInterval) {
         _interval.value = interval.domainCounterpart
         barChartHighlight.value = null
         pieChartHighlight.value = null
-    }
-
-    private fun getStatistics(interval: StatisticInterval): Flow<List<Statistic>> {
-        return state.map { state ->
-            getStats.getGroupedStats(state.criteria, interval, state.dateRangeForStatistics)
-        }.flatMapLatest { it }
     }
 
     private fun List<SkillPieEntry>.organize(): List<SkillPieEntry>? {
@@ -125,17 +114,11 @@ class ChartDataImpl @AssistedInject constructor(
     }
 
     private fun getPieEntries(skills: List<Skill>, dateRange: ClosedRange<LocalDate>): Flow<List<SkillPieEntry>> {
-        return combine(
-            skills.map { skill -> getPieEntry(skill, dateRange) },
-            Array<SkillPieEntry>::toList,
-        )
-    }
-
-    private fun getPieEntry(skill: Skill, dateRange: ClosedRange<LocalDate>): Flow<SkillPieEntry> {
-        return getStats.getStats(WithId(skill.id), dateRange)
-            .map { stats ->
-                SkillPieEntry.create(skill, stats.sumByLong(Statistic::count), context)
-            }
+        if (skills.isEmpty()) return flowOf(emptyList())
+        return statsRepository.getStatsBySkill(skills.map { it.id }, dateRange).map { stats ->
+            val totals = stats.groupingBy { it.skillId }.fold(0L) { total, row -> total + row.statistic.count }
+            skills.toSkillPieEntries(context) { totals[it.id] ?: 0L }
+        }
     }
 
     private fun StatisticInterval.getDateRangeForStatistics(): ClosedRange<LocalDate> {

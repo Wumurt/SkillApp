@@ -12,6 +12,8 @@ import com.theskillapp.skillapp.domain.model.Goal
 import com.theskillapp.skillapp.domain.model.Skill
 import com.theskillapp.skillapp.shared.util.getCurrentDate
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Transient
 import kotlinx.serialization.UseSerializers
 import java.time.LocalDate
@@ -32,6 +34,9 @@ data class DBSkill(
     val goalType: Goal.Type = Goal.Type.Daily,
     val goalTime: Long = 0,
     val order: Int = -1,
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val color: Int? = null,
 )
 
 fun DBSkill.mapToDomain(): Skill {
@@ -45,6 +50,7 @@ fun DBSkill.mapToDomain(): Skill {
         groupId,
         parseGoal(goalTime, goalType),
         order,
+        color,
     )
 }
 
@@ -61,5 +67,6 @@ fun Skill.mapToDB(): DBSkill {
         goal?.type ?: Goal.Type.Daily,
         goal?.count ?: 0,
         order,
+        color,
     )
 }

@@ -16,6 +16,7 @@ val destinationIdsGroupedByTab = setOf(
 
     setOf(
         R.id.statistics_fragment_dest,
+        R.id.activity_calendar_dest,
     ),
 
     setOf(

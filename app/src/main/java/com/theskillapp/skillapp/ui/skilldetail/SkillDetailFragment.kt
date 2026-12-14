@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import com.theskillapp.skillapp.R
 import com.theskillapp.skillapp.databinding.SkilldetailFragBinding
 import com.theskillapp.skillapp.shared.DetailsFragment
+import com.theskillapp.skillapp.shared.showSkillColorPicker
 import com.theskillapp.skillapp.shared.dialog.showDialog
 import com.theskillapp.skillapp.shared.fragment.observe
 import com.theskillapp.skillapp.shared.permissions.PermissionRequester
@@ -86,6 +87,12 @@ class SkillDetailFragment : DetailsFragment<SkilldetailFragBinding>(R.menu.skill
         requireContext().showDialog(R.string.delete_skill_title, R.string.delete_skill_message, R.string.delete) {
             deleteSkill()
         }
+    }
+
+    override fun onMenuItemSelected(id: Int): Boolean {
+        if (id != R.id.change_skill_color) return super.onMenuItemSelected(id)
+        requireContext().showSkillColorPicker(viewModel.color, viewModel::setColor)
+        return true
     }
 
     private fun deleteSkill() {

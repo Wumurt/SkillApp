@@ -23,6 +23,7 @@ class AddSkillViewModel @Inject constructor(
 ) : ViewModel() {
     val name = MutableLiveData("")
     val totalTime = MutableLiveData<String>()
+    val color = MutableLiveData<Int?>(null)
 
     val inputIsValid = name.map { it?.isBlank() == false }
 
@@ -54,6 +55,7 @@ class AddSkillViewModel @Inject constructor(
                     initialCount = count,
                     goal = _goal.value,
                     unit = _unit.value.domainCounterpart,
+                    color = color.value,
                 )
             )
 

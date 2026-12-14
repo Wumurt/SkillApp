@@ -3,6 +3,7 @@ package com.theskillapp.skillapp.data.stats
 import com.theskillapp.skillapp.domain.model.Id
 import com.theskillapp.skillapp.domain.model.Record
 import com.theskillapp.skillapp.domain.model.Statistic
+import com.theskillapp.skillapp.domain.model.SkillStatistic
 import com.theskillapp.skillapp.domain.repository.StatsRepository
 import com.theskillapp.skillapp.shared.util.mapList
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +14,10 @@ import javax.inject.Inject
 class DBStatsRepository @Inject constructor(
     private val statsDao: StatsDao,
 ) : StatsRepository {
+
+    override fun getStatsBySkill(skillIds: List<Id>, dateRange: ClosedRange<LocalDate>): Flow<List<SkillStatistic>> =
+        statsDao.getStatsBySkill(skillIds, dateRange.start, dateRange.endInclusive)
+            .mapList { SkillStatistic(it.skillId, it.mapToDomain()) }
 
     override fun getStats(skillId: Id, dateRange: ClosedRange<LocalDate>): Flow<List<Statistic>> {
         return getStats(listOf(skillId), dateRange)

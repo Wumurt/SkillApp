@@ -1,0 +1,228 @@
+package com.theskillapp.skillapp.ui.statistics.calendar
+
+import android.app.DatePickerDialog
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.content.res.ColorStateList
+import android.os.Bundle
+import android.text.format.DateUtils
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.graphics.ColorUtils
+import androidx.core.os.ConfigurationCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
+import androidx.core.widget.TextViewCompat
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.theskillapp.skillapp.R
+import com.theskillapp.skillapp.databinding.ActivityCalendarFragBinding
+import com.theskillapp.skillapp.domain.model.MeasurementUnit
+import com.theskillapp.skillapp.domain.model.Record
+import com.theskillapp.skillapp.model.UiMeasurementUnit
+import com.theskillapp.skillapp.model.UiMeasurementUnit.Companion.mapToUI
+import com.theskillapp.skillapp.shared.Dimension.Companion.dp
+import com.theskillapp.skillapp.shared.colorDot
+import com.theskillapp.skillapp.shared.displayColor
+import com.theskillapp.skillapp.shared.extensions.getColorAttributeValue
+import com.theskillapp.skillapp.shared.extensions.textColor
+import com.theskillapp.skillapp.shared.showColorOptions
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import java.time.temporal.WeekFields
+import java.util.Locale
+
+@AndroidEntryPoint
+class ActivityCalendarFragment : Fragment(R.layout.activity_calendar_frag) {
+    private val viewModel: ActivityCalendarViewModel by viewModels()
+    private val locale get() = ConfigurationCompat.getLocales(resources.configuration)[0] ?: Locale.getDefault()
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val binding = ActivityCalendarFragBinding.bind(view)
+        val firstDay = WeekFields.of(locale).firstDayOfWeek
+        repeat(7) { index ->
+            val weekday = firstDay.plus(index.toLong())
+            binding.weekdays.addView(textCell().apply {
+                text = weekday.getDisplayName(TextStyle.SHORT_STANDALONE, locale)
+                contentDescription = weekday.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+            }, weight())
+        }
+        val cells = buildList {
+            repeat(6) {
+                val row = LinearLayout(requireContext())
+                repeat(7) {
+                    val frame = FrameLayout(requireContext())
+                    val cell = textCell()
+                    val margin = pixels(2)
+                    frame.addView(cell, FrameLayout.LayoutParams(-1, -1).apply {
+                        setMargins(margin, margin, margin, margin)
+                    })
+                    row.addView(frame, weight(pixels(48)))
+                    add(cell)
+                }
+                binding.days.addView(row)
+            }
+        }
+        ViewCompat.setAccessibilityHeading(binding.dayTitle, true)
+        binding.skillFilter.setOnClickListener {
+            val state = viewModel.state.value
+            requireContext().showColorOptions(
+                R.string.calendar_filter,
+                state.skills.map { it.name },
+                state.skills.map { it.displayColor },
+                state.skills.indexOf(state.skill),
+            ) { viewModel.selectSkill(state.skills[it].id) }
+        }
+        binding.previousMonth.setOnClickListener { viewModel.moveMonth(-1) }
+        binding.nextMonth.setOnClickListener { viewModel.moveMonth(1) }
+        binding.chooseMonth.setOnClickListener { showDatePicker(viewModel.state.value.date) }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { state ->
+                    render(binding, cells, calendarDays(YearMonth.from(state.date), firstDay), state)
+                }
+            }
+        }
+    }
+
+    private fun render(
+        binding: ActivityCalendarFragBinding,
+        cells: List<TextView>,
+        dates: List<LocalDate?>,
+        state: ActivityCalendarViewModel.State,
+    ) {
+        val skill = state.skill
+        binding.emptySkills.isVisible = skill == null
+        binding.skillFilter.isVisible = skill != null
+        binding.calendarContent.isVisible = skill != null
+        if (skill == null) return
+
+        val color = skill.displayColor
+        val unit = skill.unit.mapToUI()
+        val thresholds = activityThresholds(skill.unit)
+        val context = requireContext()
+        val surface = ColorUtils.setAlphaComponent(
+            context.getColorAttributeValue(com.google.android.material.R.attr.colorSurface), 255,
+        )
+        val neutral = ColorUtils.compositeColors(ColorUtils.setAlphaComponent(context.textColor, 26), surface)
+        val shades = listOf(neutral) +
+            listOf(.24f, .43f, .65f, .88f).map { ColorUtils.blendARGB(surface, color, it) }
+        val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
+        binding.skillFilter.text = skill.name
+        binding.skillFilter.contentDescription = getString(R.string.calendar_filter_label, skill.name)
+        binding.skillFilter.iconTint = null
+        binding.skillFilter.icon = context.colorDot(color)
+        binding.chooseMonth.text = state.date.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
+
+        cells.zip(dates).forEach { (cell, date) ->
+            cell.isVisible = date != null
+            if (date != null) {
+                val count = state.totals[date] ?: 0L
+                val shade = shades[activityLevel(count, thresholds)]
+                val selected = date == state.date
+                cell.text = date.dayOfMonth.toString()
+                cell.isSelected = selected
+                cell.setTextColor(contrastingText(shade))
+                cell.setTypeface(null, if (selected || date == viewModel.today) Typeface.BOLD else Typeface.NORMAL)
+                val outline = when (date) {
+                    state.date -> contrastingText(shade)
+                    viewModel.today -> color
+                    else -> null
+                }
+                cell.background = RippleDrawable(
+                    ColorStateList.valueOf(ColorUtils.setAlphaComponent(contrastingText(shade), 40)),
+                    tile(shade, outline), null,
+                )
+                cell.contentDescription = getString(
+                    R.string.calendar_day_label, date.format(dateFormatter), amount(count, unit),
+                )
+                cell.setOnClickListener { viewModel.selectDate(date) }
+            }
+        }
+
+        renderLegend(binding.legend, thresholds, shades, unit)
+        binding.dayTitle.text = state.date.format(dateFormatter)
+        binding.dayTotal.text = amount(state.totals[state.date] ?: 0L, unit)
+        renderRecords(binding.dayRecords, state.records)
+    }
+
+    private fun renderLegend(view: LinearLayout, thresholds: List<Long>, shades: List<Int>, unit: UiMeasurementUnit) {
+        val formatter = unit.getValueFormatter(requireContext())
+        val labels = listOf(getString(R.string.calendar_zero),
+            getString(R.string.calendar_below, formatter.getFormattedValue(thresholds.first().toFloat()))) +
+            thresholds.map { getString(R.string.calendar_at_least, formatter.getFormattedValue(it.toFloat())) }
+        view.removeAllViews()
+        labels.zip(shades).forEach { (label, shade) ->
+            view.addView(textCell().apply {
+                text = label
+                textSize = 12f
+                setTextColor(contrastingText(shade))
+                background = tile(shade)
+                minHeight = pixels(28)
+            }, weight().apply { setMargins(pixels(2), 0, pixels(2), 0) })
+        }
+    }
+
+    private fun renderRecords(view: LinearLayout, records: List<Record>) {
+        val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
+        val lines = records.map { record ->
+            val count = amount(record.count, record.unit.mapToUI())
+            record.timeRange?.let { range ->
+                getString(R.string.calendar_record_with_time, range.start.format(time), range.endInclusive.format(time), count)
+            } ?: count
+        }.ifEmpty { listOf(getString(R.string.calendar_no_records)) }
+        view.removeAllViews()
+        lines.forEach { line ->
+            view.addView(TextView(requireContext()).apply {
+                TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_MaterialComponents_Body1)
+                setPadding(0, pixels(6), 0, pixels(6))
+                text = line
+            })
+        }
+    }
+
+    private fun amount(count: Long, unit: UiMeasurementUnit): String =
+        if (unit.domainCounterpart == MeasurementUnit.Millis && count % 60_000 != 0L) {
+            DateUtils.formatElapsedTime(count / 1_000)
+        } else unit.toLongString(count, requireContext())
+
+    private fun showDatePicker(date: LocalDate) {
+        DatePickerDialog(requireContext(), { _, year, month, day ->
+            viewModel.selectDate(LocalDate.of(year, month + 1, day))
+        }, date.year, date.monthValue - 1, date.dayOfMonth).show()
+    }
+
+    private fun tile(color: Int, outline: Int? = null) = GradientDrawable().apply {
+        cornerRadius = pixels(8).toFloat()
+        setColor(color)
+        if (outline != null) setStroke(pixels(2), outline)
+    }
+
+    private fun contrastingText(color: Int): Int =
+        if (ColorUtils.calculateContrast(Color.WHITE, color) >= 4.5) Color.WHITE else Color.BLACK
+
+    private fun textCell() = TextView(requireContext()).apply {
+        gravity = Gravity.CENTER
+        minHeight = pixels(24)
+    }
+
+    private fun weight(height: Int = LinearLayout.LayoutParams.WRAP_CONTENT) =
+        LinearLayout.LayoutParams(0, height, 1f)
+
+    private fun pixels(value: Int) = value.dp.toPx(requireContext())
+}

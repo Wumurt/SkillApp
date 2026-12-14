@@ -43,6 +43,10 @@ class DBSkillRepository @Inject constructor(
         skillDao.updateName(skillId, newName)
     }
 
+    override suspend fun updateColor(skillId: Int, color: Int?) {
+        skillDao.updateColor(skillId, color)
+    }
+
     override suspend fun updateGoal(skillId: Int, newGoal: Goal?) {
         if (newGoal == null)
             skillDao.updateGoal(skillId, 0, Goal.Type.Daily)

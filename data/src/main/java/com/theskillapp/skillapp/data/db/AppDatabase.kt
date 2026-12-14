@@ -19,7 +19,8 @@ import com.theskillapp.skillapp.data.timer.TimerDao
 
 @Database(
     entities = [DBSkill::class, DBRecord::class, DBStatistic::class, DBGroup::class, DBTimer::class],
-    version = 8,
+    version = 9,
+    autoMigrations = [AutoMigration(from = 8, to = 9)],
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

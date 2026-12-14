@@ -3,10 +3,13 @@ package com.theskillapp.skillapp.domain.repository
 import com.theskillapp.skillapp.domain.model.Id
 import com.theskillapp.skillapp.domain.model.Record
 import com.theskillapp.skillapp.domain.model.Statistic
+import com.theskillapp.skillapp.domain.model.SkillStatistic
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
 interface StatsRepository {
+    fun getStatsBySkill(skillIds: List<Id>, dateRange: ClosedRange<LocalDate>): Flow<List<SkillStatistic>>
+
     fun getCount(id: Id, range: ClosedRange<LocalDate>): Flow<Long>
     fun getCount(ids: List<Id>, range: ClosedRange<LocalDate>): Flow<Long>
 

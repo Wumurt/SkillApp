@@ -15,6 +15,7 @@ import com.theskillapp.skillapp.R
 import com.theskillapp.skillapp.model.BarChartData
 import com.theskillapp.skillapp.model.UiGoal
 import com.theskillapp.skillapp.shared.Dimension.Companion.sp
+import com.theskillapp.skillapp.shared.displayColor
 import com.theskillapp.skillapp.shared.chart.valueformatter.DateRangeValueFormatter
 import com.theskillapp.skillapp.shared.extensions.primaryColor
 import com.theskillapp.skillapp.shared.extensions.textColor
@@ -75,6 +76,7 @@ class TheBarChart : BarChart, TheChart<BarChartData> {
     }
 
     private fun updateData(data: BarChartData) {
+        legend.isEnabled = data.skills.size > 1
         this.data = createBarData(data)
         if (!stateRestored) scrollToLast(data)
     }
@@ -94,11 +96,16 @@ class TheBarChart : BarChart, TheChart<BarChartData> {
             valueTextSize = 12.sp.toDp(context)
             valueFormatter = data.unit.getValueFormatter(context)
             valueTextColor = context.textColor
-            color = context.primaryColor
+            if (data.skills.isEmpty()) color = context.primaryColor
+            else {
+                colors = data.skills.map { it.displayColor }
+                stackLabels = data.skills.map { it.name }.toTypedArray()
+            }
         }
     }
 
     private fun setup() {
+        renderer = TotalBarRenderer(this)
         disableUnneededFeatures()
         setupOffsets()
         setupFonts()
@@ -160,6 +167,8 @@ class TheBarChart : BarChart, TheChart<BarChartData> {
 
     private fun disableUnneededFeatures() {
         legend.isEnabled = false
+        legend.setWordWrapEnabled(true)
+        legend.textColor = context.textColor
         axisRight.isEnabled = false
         description.isEnabled = false
     }

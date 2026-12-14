@@ -143,6 +143,17 @@ class SnapshotSyncEngineTest : FunSpec({
         SyncSnapshot.read(snapshot.payload, snapshot.fingerprint).data shouldBe initial
         shouldThrow<IllegalArgumentException> { SyncSnapshot.read(snapshot.payload + " ", snapshot.fingerprint) }
     }
+
+    test("old snapshots retain their fingerprint and explicitly chosen colors round trip") {
+        val old = SyncSnapshot(initial)
+        old.payload.contains("\"color\"") shouldBe false
+        SyncSnapshot.read(old.payload, old.fingerprint).data shouldBe initial
+
+        val red = 0xFFD84353.toInt()
+        val changed = initial.copy(skills = initial.skills.map { it.copy(color = red) })
+        val colored = SyncSnapshot(changed)
+        SyncSnapshot.read(colored.payload, colored.fingerprint).data shouldBe changed
+    }
 }) {
     companion object {
         private val day = LocalDate.of(2026, 12, 12)

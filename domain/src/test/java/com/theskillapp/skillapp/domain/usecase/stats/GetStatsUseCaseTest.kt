@@ -33,6 +33,7 @@ class StubSkillRepository(private vararg val skills: Skill) : SkillRepository {
 
     override suspend fun updateName(skillId: Int, newName: String) {}
     override suspend fun updateGoal(skillId: Int, newGoal: Goal?) {}
+    override suspend fun updateColor(skillId: Int, color: Int?) {}
 
     override suspend fun deleteSkill(skill: Skill) {}
 

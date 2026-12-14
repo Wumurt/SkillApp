@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_calendar">Activity calendar</string>
+    <string name="calendar_filter">Choose a skill</string>
+    <string name="calendar_filter_label">Skill filter, %1$s</string>
+    <string name="calendar_empty_skills">Add a skill to see your daily activity.</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_day_label">%1$s, %2$s</string>
+    <string name="calendar_zero">0</string>
+    <string name="calendar_below">&lt; %1$s</string>
+    <string name="calendar_at_least">%1$s+</string>
+    <string name="calendar_no_records">No records on this day.</string>
+    <string name="calendar_record_with_time">%1$s to %2$s   %3$s</string>
+    <string name="skill_color">Skill color</string>
+    <string name="skill_color_automatic">Automatic</string>
+    <string name="skill_color_purple">Purple</string>
+    <string name="skill_color_red">Red</string>
+    <string name="skill_color_green">Green</string>
+    <string name="skill_color_blue">Blue</string>
+    <string name="skill_color_orange">Orange</string>
+    <string name="skill_color_teal">Teal</string>
+    <string name="skill_color_pink">Pink</string>
+    <string name="skill_color_indigo">Indigo</string>
+</resources>

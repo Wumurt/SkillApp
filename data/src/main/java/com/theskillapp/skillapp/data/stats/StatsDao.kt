@@ -28,6 +28,12 @@ interface StatsDao : BaseDao<DBStatistic> {
     )
     fun getStatsGroupedByDate(skillIds: List<Int>, dateStart: LocalDate, dateEnd: LocalDate): Flow<List<DBStatistic>>
 
+    @Query("""
+        SELECT * FROM stats
+        WHERE skillId IN (:skillIds) AND date BETWEEN :dateStart AND :dateEnd AND time > 0
+    """)
+    fun getStatsBySkill(skillIds: List<Int>, dateStart: LocalDate, dateEnd: LocalDate): Flow<List<DBStatistic>>
+
     @Query("SELECT SUM(time) FROM stats WHERE skillId IN (:skillIds) AND date(date) BETWEEN date(:startDate) AND date(:endDate)")
     fun getCountInDateRange(skillIds: List<Int>, startDate: LocalDate, endDate: LocalDate): Flow<Long?>
 

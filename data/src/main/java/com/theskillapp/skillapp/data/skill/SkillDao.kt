@@ -10,6 +10,9 @@ import java.time.Duration
 
 @Dao
 interface SkillDao : BaseDao<DBSkill> {
+    @Query("UPDATE skills SET color = :color WHERE id = :id")
+    suspend fun updateColor(id: Int, color: Int?)
+
     @Query("SELECT * FROM skills ORDER BY `order` ASC, id DESC")
     fun getSkills(): Flow<List<DBSkill>>
 

@@ -16,10 +16,10 @@ import com.github.mikephil.charting.data.PieData
 import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.highlight.Highlight
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener
-import com.github.mikephil.charting.utils.ColorTemplate
 import com.theskillapp.skillapp.R
 import com.theskillapp.skillapp.model.PieChartData
 import com.theskillapp.skillapp.shared.Dimension.Companion.sp
+import com.theskillapp.skillapp.shared.displayColor
 import com.theskillapp.skillapp.shared.extensions.getColorAttributeValue
 import com.theskillapp.skillapp.shared.extensions.textColor
 
@@ -93,15 +93,7 @@ class ThePieChart : PieChart, TheChart<PieChartData>, OnChartValueSelectedListen
         }
 
         val dataSet = PieDataSet(data.entries, "").apply {
-            val colors = intArrayOf(
-                ColorTemplate.rgb("#2ecc71"),
-                ColorTemplate.rgb("#ffc41e"),
-                ColorTemplate.rgb("#e74c3c"),
-                ColorTemplate.rgb("#3498db"),
-                ColorTemplate.rgb("#9b49b6"),
-            )
-
-            setColors(colors, 255)
+            colors = data.entries.map { it.skill.displayColor }
             setDrawEntryLabels(false)
             setDrawValues(false)
         }

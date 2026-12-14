@@ -8,6 +8,7 @@ import com.theskillapp.skillapp.domain.model.Record
 import com.theskillapp.skillapp.domain.model.SkillSelectionCriteria
 import com.theskillapp.skillapp.domain.model.Timer
 import com.theskillapp.skillapp.domain.repository.RecordsRepository
+import com.theskillapp.skillapp.domain.repository.SkillRepository
 import com.theskillapp.skillapp.domain.stopwatch.Stopwatch
 import com.theskillapp.skillapp.domain.stopwatch.Stopwatch.StateChange
 import com.theskillapp.skillapp.domain.time.DateProvider
@@ -40,6 +41,7 @@ class SkillDetailViewModel @Inject constructor(
     args: SkillDetailFragmentArgs,
     getSkillById: GetSkillByIdUseCase,
     recordsRepository: RecordsRepository,
+    private val skillRepository: SkillRepository,
 ) : DetailsViewModel(
     stopwatch,
     getSkillById.run(args.skillId),
@@ -71,6 +73,11 @@ class SkillDetailViewModel @Inject constructor(
 
     val skill = getSkillById.run(skillId)
     private val skillStateFlow = skill.stateIn(viewModelScope, Eagerly, null)
+    val color get() = skillStateFlow.value?.color
+
+    fun setColor(color: Int?) {
+        scope.launch { skillRepository.updateColor(skillId, color) }
+    }
 
     val summary by lazy {
         skill.combine(lastWeekTime, ProductivitySummary.Companion::from).asLiveData()

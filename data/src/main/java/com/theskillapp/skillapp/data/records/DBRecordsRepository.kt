@@ -8,9 +8,11 @@ import androidx.paging.map
 import com.theskillapp.skillapp.domain.model.Id
 import com.theskillapp.skillapp.domain.model.Record
 import com.theskillapp.skillapp.domain.repository.RecordsRepository
+import com.theskillapp.skillapp.shared.util.mapList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -40,6 +42,9 @@ class DBRecordsRepository @Inject constructor(
             it.filter { record -> record.skillId in skillIds }
         }
     }
+
+    override fun getRecordsOnDay(skillId: Id, date: LocalDate) =
+        recordsDao.getRecordsOnDay(skillId, date).mapList(DBRecord::mapToDomain)
 
     override fun getLatestRecordForSkillWithId(id: Id): Flow<Record?> {
         return recordsDao.getLatestRecordForSkillWithId(id).map { record ->
