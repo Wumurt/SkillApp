@@ -38,6 +38,7 @@ import com.theskillapp.skillapp.ui.skills.recyclerview.SkillListAdapter.Companio
 import com.theskillapp.skillapp.ui.skills.recyclerview.SkillListAdapter.Companion.getSkillItemId
 import com.theskillapp.skillapp.ui.skills.recyclerview.SkillListMarginDecoration
 import com.theskillapp.skillapp.ui.skills.recyclerview.group.footer.SkillGroupFooter
+import com.theskillapp.skillapp.ui.skills.recyclerview.skill.skillCardStyle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -184,10 +185,16 @@ class SkillsFragment : ActionBarFragment<SkillsFragBinding>(R.menu.skills_frag_m
         super.onAttach(context)
 
         listAdapter = listAdapterFactory.create(this).also { adapter ->
+            adapter.setSkillCardStyle(context.skillCardStyle)
             adapter.addListListener(this)
         }
 
         itemTouchHelper = ItemTouchHelper(SimpleCallbackImpl(itemTouchHelperCallback, listAdapter))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        listAdapter.setSkillCardStyle(requireContext().skillCardStyle)
     }
 
     override fun onBindingCreated(binding: SkillsFragBinding, savedInstanceState: Bundle?) {

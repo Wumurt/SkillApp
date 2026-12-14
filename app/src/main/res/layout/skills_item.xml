@@ -31,6 +31,15 @@
         app:strokeColor="?attr/cardHighlightColor"
         app:strokeWidth="@{isHighlighted ? Math.round(@dimen/highlighted_card_stroke_width) : 0}">
 
+        <View
+            android:id="@+id/skill_color_accent"
+            android:layout_width="3dp"
+            android:layout_height="24dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="6dp"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/constraint_layout"
             android:layout_width="match_parent"

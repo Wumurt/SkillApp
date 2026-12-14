@@ -15,6 +15,15 @@
             app:useSimpleSummaryProvider="true" />
 
         <ListPreference
+            android:defaultValue="Highlight"
+            android:entries="@array/skill_card_style_entries"
+            android:entryValues="@array/skill_card_style_values"
+            android:icon="@drawable/ic_palette"
+            android:key="skill_card_style"
+            android:title="@string/skill_card_style"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
             android:defaultValue="Iso"
             android:entries="@array/display_date_entries"
             android:entryValues="@array/display_date_values"

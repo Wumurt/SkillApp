@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skill_card_style">Оформлення навичок</string>
+    <string name="skill_card_fill">Заливка</string>
+    <string name="skill_card_highlight">Підсвічування</string>
+    <string name="skill_card_original">Як зараз</string>
+</resources>

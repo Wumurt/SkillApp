@@ -13,7 +13,9 @@ import com.theskillapp.skillapp.ui.skills.SkillsFragmentCallback
 import com.theskillapp.skillapp.ui.skills.recyclerview.group.footer.SkillGroupFooter
 import com.theskillapp.skillapp.ui.skills.recyclerview.group.footer.SkillGroupFooterDelegateAdapter
 import com.theskillapp.skillapp.ui.skills.recyclerview.group.header.SkillGroupHeaderDelegateAdapter
+import com.theskillapp.skillapp.ui.skills.recyclerview.skill.SkillCardStyle
 import com.theskillapp.skillapp.ui.skills.recyclerview.skill.SkillDelegateAdapter
+import com.theskillapp.skillapp.ui.skills.recyclerview.skill.SkillViewHolder
 import com.theskillapp.skillapp.ui.skills.recyclerview.stopwatch.StopwatchDelegateAdapter
 import com.theskillapp.skillapp.ui.skills.recyclerview.stopwatch.StopwatchUiModel
 import dagger.assisted.Assisted
@@ -27,6 +29,7 @@ class SkillListAdapter @AssistedInject constructor(
     private val lifecycleOwnerProvider: Provider<LifecycleOwner>,
     skillDelegateAdapterFactory: SkillDelegateAdapter.Factory,
 ) : ListAdapter<Any, RecyclerView.ViewHolder>(SkillDiffCallback()) {
+    private var skillCardStyle = SkillCardStyle.Highlight
 
     val adapters = mapOf(
         ItemType.Skill to skillDelegateAdapterFactory.create(callback),
@@ -47,6 +50,21 @@ class SkillListAdapter @AssistedInject constructor(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         adapters[getItemViewType(position)]!!
             .onBindViewHolder(holder, getItem(position))
+        if (holder is SkillViewHolder) holder.applyCardStyle(skillCardStyle)
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.all { it is SkillCardStyle }) {
+            if (holder is SkillViewHolder) holder.applyCardStyle(skillCardStyle)
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
+    }
+
+    internal fun setSkillCardStyle(style: SkillCardStyle) {
+        if (skillCardStyle == style) return
+        skillCardStyle = style
+        notifyItemRangeChanged(0, itemCount, style)
     }
 
     override fun getItemViewType(position: Int): Int {

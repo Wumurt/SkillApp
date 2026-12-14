@@ -73,6 +73,8 @@ Choose **All skills** to see color bands for the skills you practiced each day. 
 
 Use **Settings > Date format** and **Time format** to change how dates and clock times are displayed. The default is ISO with dates like `2026-12-14` and 24-hour time like `19:45`.
 
+Use **Settings > Skill card appearance** to choose how skill colors appear on the main screen. **Highlight** adds a subtle tint and a colored edge, **Fill** tints the whole card more strongly, and **Original** uses the original card appearance.
+
 ## Privacy
 
 SkillApp stores your activity on your device. If you connect Google Drive, it sends your skills, groups, history and statistics to the app's private folder in your Google account. SkillApp contacts GitHub to check for releases and to download updates you select. Update requests send no activity data.
