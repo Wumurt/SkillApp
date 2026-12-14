@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="updates_download">Завантажити</string>
+    <string name="updates_downloading">Завантажуємо оновлення</string>
+    <string name="updates_postpone">Нагадати завтра</string>
+    <string name="updates_no_apk">Версія SkillApp %1$s доступна, але до випуску поки не додано APK.</string>
+    <string name="updates_download_failed">Не вдалося завантажити або перевірити оновлення. Спробуй пізніше.</string>
+    <string name="updates_install">Установити оновлення</string>
+    <string name="updates_install_ready">Оновлення готове. Android попросить підтвердити встановлення.</string>
+    <string name="updates_install_permission">Дозволь SkillApp установлення оновлень у налаштуваннях Android і повернися до застосунку.</string>
+    <string name="updates_install_failed">Не вдалося відкрити інсталятор Android.</string>
     <string name="updates_checking">Перевіряємо оновлення на GitHub…</string>
     <string name="updates_available">Доступне оновлення</string>
     <string name="updates_available_version">На GitHub доступна версія SkillApp %1$s.</string>
-    <string name="updates_open_release">Відкрити реліз</string>
     <string name="updates_up_to_date">Установлено останню версію.</string>
     <string name="updates_no_release">На GitHub поки немає відкритого релізу.</string>
     <string name="updates_failed">Не вдалося перевірити оновлення. Спробуйте пізніше.</string>

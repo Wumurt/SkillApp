@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.graphics.Insets
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -26,6 +27,8 @@ import com.theskillapp.skillapp.shared.extensions.findNavHostFragment
 import com.theskillapp.skillapp.shared.navigation.switchedTabs
 import com.theskillapp.skillapp.shared.navigation.topLevelDestinationIds
 import com.theskillapp.skillapp.sync.GoogleDriveSync
+import com.theskillapp.skillapp.ui.settings.AppUpdatePrompt
+import com.theskillapp.skillapp.ui.settings.AppUpdatesViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -36,6 +39,7 @@ class MainActivity : AppCompatActivity(),
 
     lateinit var navController: NavController
     private lateinit var binding: MainActBinding
+    private val appUpdates: AppUpdatesViewModel by viewModels()
 
     @Inject
     lateinit var stopwatch: Stopwatch
@@ -65,6 +69,7 @@ class MainActivity : AppCompatActivity(),
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
         setupNavController()
+        AppUpdatePrompt(this, binding.snackbarRoot, appUpdates)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { driveSync.automatic() }
@@ -72,6 +77,8 @@ class MainActivity : AppCompatActivity(),
             }
         }
     }
+
+    internal fun checkForAppUpdates() = appUpdates.check()
     
     private fun dealWithEdgeToEdge(binding: MainActBinding) {
         enableEdgeToEdge()

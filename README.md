@@ -8,7 +8,7 @@ SkillApp is a native time-tracking application for Android that focuses on simpl
 * Organize related skills into groups
 * Various measurement units: Hours, Kilometers, Times, Pages, Reps, Steps, Calories
 * Set your goals and achieve them
-* See daily activity in a monthly heatmap and tap a day for its breakdown
+* See daily activity by month, over the last 365 days, or in the current calendar year
 * Assign skill colors and see each skill's contribution in stacked statistics bars
 * Local backup into a folder of your choosing
 * Optional Google Drive sync across devices, with version history
@@ -61,11 +61,17 @@ Drive sync stores skills, groups, history and statistics in SkillApp's private a
 
 ## Updates
 
-Tap **Settings > About > Version** to check the latest public stable release. When a newer version is available, SkillApp offers to open its release page. Release tags use the format `vMAJOR.MINOR.PATCH`, for example `v4.5.0`.
+SkillApp checks the latest public stable release while the app is open. Automatic checks run at most once every 12 hours. Tap **Settings > About > Version** to check immediately, including after postponing a reminder. Use **Download** when an update is offered, then confirm the installation in Android. On Android 8 or later, the first update can require allowing installations from SkillApp.
+
+Release tags use the format `vMAJOR.MINOR.PATCH`, for example `v4.6.0`. Attach the signed universal APK to the release as `skillapp-4.6.0.apk` or `app-release.apk`. SkillApp checks the GitHub asset SHA-256 digest or the matching entry in `SHA256SUMS.txt`, then verifies the package name, signing certificate and version before opening the Android installer.
+
+## Activity calendar
+
+Open **Productivity > Activity calendar** and choose a skill and a period. **Last 365 days** includes today. **This year** runs from January 1 through today. Scroll across weeks in the year views and tap any day to see its total and entries. Use **Intensity** to set the three thresholds that divide nonempty days into four shades for that skill. Enter minutes for time skills and meters for distance skills. Custom thresholds are included in backups and Google Drive sync.
 
 ## Privacy
 
-SkillApp stores your activity on your device. If you connect Google Drive, it sends your skills, groups, history and statistics to the app's private folder in your Google account. When you tap **Version**, SkillApp contacts GitHub to check for releases. The update request contains the installed version and sends no activity data.
+SkillApp stores your activity on your device. If you connect Google Drive, it sends your skills, groups, history and statistics to the app's private folder in your Google account. SkillApp contacts GitHub to check for releases and to download updates you select. Update requests send no activity data.
 
 ## Acknowledgments
 
