@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="calendar_period">Period</string>
+    <string name="calendar_month">Month</string>
+    <string name="calendar_last_365">Last 365 days</string>
+    <string name="calendar_this_year">This year</string>
+    <string name="calendar_thresholds">Intensity</string>
+    <string name="calendar_threshold_title">Intensity for %1$s</string>
+    <string name="calendar_threshold_help">Enter the three thresholds in %1$s. Activity below the first threshold uses the lightest color.</string>
+    <string name="calendar_threshold_level">Level %1$d starts at</string>
+    <string name="calendar_threshold_invalid">Enter three positive values in increasing order.</string>
+    <string name="calendar_threshold_defaults">Use defaults</string>
+    <string name="calendar_input_minutes">minutes</string>
+    <string name="calendar_input_meters">meters</string>
+    <string name="calendar_date_span">%1$s - %2$s</string>
     <string name="activity_calendar">Activity calendar</string>
     <string name="calendar_filter">Choose a skill</string>
     <string name="calendar_filter_label">Skill filter, %1$s</string>

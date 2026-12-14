@@ -4,6 +4,8 @@ import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.platform.app.InstrumentationRegistry
 import com.theskillapp.skillapp.data.db.AppDatabase
+import com.theskillapp.skillapp.data.skill.DBSkillRepository
+import com.theskillapp.skillapp.domain.model.ActivityThresholds
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -46,6 +48,14 @@ class SkillColorMigrationTest {
             db.skillDao().updateColor(1, red)
             db.skillDao().getSkill(1)?.color shouldBe red
             db.skillDao().getSkill(1)?.totalTime shouldBe 7_200_000L
+            val repository = DBSkillRepository(db.skillDao())
+            repository.getSkillById(1)?.activityThresholds shouldBe null
+            val thresholds = ActivityThresholds(300_000, 600_000, 900_000)
+            repository.updateActivityThresholds(1, thresholds)
+            repository.getSkillFlowById(1).first().activityThresholds shouldBe thresholds
+            repository.getSkillById(1)?.color shouldBe red
+            repository.updateActivityThresholds(1, null)
+            repository.getSkillById(1)?.activityThresholds shouldBe null
         } finally {
             db.close()
         }

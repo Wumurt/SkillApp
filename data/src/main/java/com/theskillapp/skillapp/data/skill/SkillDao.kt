@@ -13,6 +13,12 @@ interface SkillDao : BaseDao<DBSkill> {
     @Query("UPDATE skills SET color = :color WHERE id = :id")
     suspend fun updateColor(id: Int, color: Int?)
 
+    @Query("""
+        UPDATE skills SET activity_medium = :medium, activity_high = :high, activity_highest = :highest
+        WHERE id = :id
+    """)
+    suspend fun updateActivityThresholds(id: Int, medium: Long?, high: Long?, highest: Long?)
+
     @Query("SELECT * FROM skills ORDER BY `order` ASC, id DESC")
     fun getSkills(): Flow<List<DBSkill>>
 

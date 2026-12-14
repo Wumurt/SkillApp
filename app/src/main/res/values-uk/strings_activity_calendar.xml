@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="calendar_period">Період</string>
+    <string name="calendar_month">Місяць</string>
+    <string name="calendar_last_365">Останні 365 днів</string>
+    <string name="calendar_this_year">Цей рік</string>
+    <string name="calendar_thresholds">Яскравість</string>
+    <string name="calendar_threshold_title">Яскравість для навички «%1$s»</string>
+    <string name="calendar_threshold_help">Вкажи три пороги. Одиниця виміру: %1$s. До першого порога використовується найсвітліший колір.</string>
+    <string name="calendar_threshold_level">Рівень %1$d від</string>
+    <string name="calendar_threshold_invalid">Вкажи три додатні значення за зростанням.</string>
+    <string name="calendar_threshold_defaults">Типові значення</string>
+    <string name="calendar_input_minutes">хвилини</string>
+    <string name="calendar_input_meters">метри</string>
+    <string name="calendar_date_span">%1$s - %2$s</string>
     <string name="activity_calendar">Календар активності</string>
     <string name="calendar_filter">Вибрати навичку</string>
     <string name="calendar_filter_label">Фільтр за навичкою, %1$s</string>

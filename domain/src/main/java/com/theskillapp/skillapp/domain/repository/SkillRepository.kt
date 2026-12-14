@@ -1,6 +1,7 @@
 package com.theskillapp.skillapp.domain.repository
 
 import com.theskillapp.skillapp.domain.model.Goal
+import com.theskillapp.skillapp.domain.model.ActivityThresholds
 import com.theskillapp.skillapp.domain.model.Id
 import com.theskillapp.skillapp.domain.model.Skill
 import com.theskillapp.skillapp.domain.model.SkillSelectionCriteria
@@ -17,6 +18,7 @@ interface SkillRepository {
     suspend fun updateName(skillId: Int, newName: String)
     suspend fun updateGoal(skillId: Int, newGoal: Goal?)
     suspend fun updateColor(skillId: Int, color: Int?)
+    suspend fun updateActivityThresholds(skillId: Int, thresholds: ActivityThresholds?)
     suspend fun deleteSkill(skill: Skill)
     suspend fun updateOrder(skillId: Int, newOrder: Int)
     suspend fun increaseCount(id: Id, count: Long)

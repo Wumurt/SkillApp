@@ -14,6 +14,7 @@ data class Skill(
     override val goal: Goal? = null,
     override val order: Int = -1,
     val color: Int? = null,
+    val activityThresholds: ActivityThresholds? = null,
 ) : Trackable, Orderable {
     val isInAGroup get() = this.groupId != -1
     val isNotInAGroup get() = this.groupId == -1

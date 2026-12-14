@@ -1,5 +1,6 @@
 package com.theskillapp.skillapp.domain.usecase.stats
 
+import com.theskillapp.skillapp.domain.model.ActivityThresholds
 import com.theskillapp.skillapp.domain.model.Goal
 import com.theskillapp.skillapp.domain.model.Id
 import com.theskillapp.skillapp.domain.model.MeasurementUnit
@@ -34,6 +35,7 @@ class StubSkillRepository(private vararg val skills: Skill) : SkillRepository {
     override suspend fun updateName(skillId: Int, newName: String) {}
     override suspend fun updateGoal(skillId: Int, newGoal: Goal?) {}
     override suspend fun updateColor(skillId: Int, color: Int?) {}
+    override suspend fun updateActivityThresholds(skillId: Int, thresholds: ActivityThresholds?) {}
 
     override suspend fun deleteSkill(skill: Skill) {}
 

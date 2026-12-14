@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="calendar_period">Период</string>
+    <string name="calendar_month">Месяц</string>
+    <string name="calendar_last_365">Последние 365 дней</string>
+    <string name="calendar_this_year">Этот год</string>
+    <string name="calendar_thresholds">Яркость</string>
+    <string name="calendar_threshold_title">Яркость для навыка «%1$s»</string>
+    <string name="calendar_threshold_help">Укажи три порога. Единица измерения: %1$s. До первого порога используется самый светлый цвет.</string>
+    <string name="calendar_threshold_level">Уровень %1$d от</string>
+    <string name="calendar_threshold_invalid">Укажи три положительных значения по возрастанию.</string>
+    <string name="calendar_threshold_defaults">По умолчанию</string>
+    <string name="calendar_input_minutes">минуты</string>
+    <string name="calendar_input_meters">метры</string>
+    <string name="calendar_date_span">%1$s - %2$s</string>
     <string name="activity_calendar">Календарь активности</string>
     <string name="calendar_filter">Выбрать навык</string>
     <string name="calendar_filter_label">Фильтр по навыку, %1$s</string>

@@ -4,9 +4,11 @@ import com.theskillapp.skillapp.data.db.AppDatabase
 import com.theskillapp.skillapp.data.group.DBGroup
 import com.theskillapp.skillapp.data.records.DBRecord
 import com.theskillapp.skillapp.data.skill.DBSkill
+import com.theskillapp.skillapp.data.skill.DBActivityThresholds
 import com.theskillapp.skillapp.data.stats.DBStatistic
 import com.theskillapp.skillapp.domain.model.BackupData
 import com.theskillapp.skillapp.domain.repository.BackupCreator
+import com.theskillapp.skillapp.domain.repository.BackupRestorer
 import com.theskillapp.skillapp.shared.util.setClock
 import com.theskillapp.skillapp.test.clockOfInstant
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -81,6 +83,17 @@ class DBBackupRestorerTest {
         db.recordsDao().getAllRecords() shouldBe records
         db.statsDao().getAllStats() shouldBe statistics
         db.skillGroupDao().getAllGroups() shouldBe groups
+    }
+
+    @Test
+    fun preservesSkillThresholdsInAnExportedBackup() = runBlocking {
+        val skill = skills.first().copy(activityThresholds = DBActivityThresholds(300_000, 600_000, 900_000))
+        db.skillDao().insert(skill)
+        val backup = backupCreator.create() as BackupCreator.Result.Success
+        db.skillDao().deleteAll()
+
+        backupRestorer.restore(backup.data) shouldBe BackupRestorer.Result.Success
+        db.skillDao().getAllSkills() shouldBe listOf(skill)
     }
 
     companion object {

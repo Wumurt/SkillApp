@@ -2,6 +2,7 @@
 
 package com.theskillapp.skillapp.data.skill
 
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.theskillapp.skillapp.data.parseGoal
@@ -37,6 +38,10 @@ data class DBSkill(
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val color: Int? = null,
+    @Embedded(prefix = "activity_")
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val activityThresholds: DBActivityThresholds? = null,
 )
 
 fun DBSkill.mapToDomain(): Skill {
@@ -51,6 +56,7 @@ fun DBSkill.mapToDomain(): Skill {
         parseGoal(goalTime, goalType),
         order,
         color,
+        activityThresholds?.toDomain(),
     )
 }
 
@@ -68,5 +74,6 @@ fun Skill.mapToDB(): DBSkill {
         goal?.count ?: 0,
         order,
         color,
+        activityThresholds?.toDB(),
     )
 }

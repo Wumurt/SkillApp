@@ -1,5 +1,6 @@
 package com.theskillapp.skillapp.data.skill
 
+import com.theskillapp.skillapp.domain.model.ActivityThresholds
 import com.theskillapp.skillapp.domain.model.Goal
 import com.theskillapp.skillapp.domain.model.Id
 import com.theskillapp.skillapp.domain.model.Skill
@@ -45,6 +46,10 @@ class DBSkillRepository @Inject constructor(
 
     override suspend fun updateColor(skillId: Int, color: Int?) {
         skillDao.updateColor(skillId, color)
+    }
+
+    override suspend fun updateActivityThresholds(skillId: Int, thresholds: ActivityThresholds?) {
+        skillDao.updateActivityThresholds(skillId, thresholds?.medium, thresholds?.high, thresholds?.highest)
     }
 
     override suspend fun updateGoal(skillId: Int, newGoal: Goal?) {
