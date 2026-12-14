@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.preference.ListPreference
 import androidx.preference.Preference
@@ -19,8 +20,11 @@ import com.theskillapp.skillapp.shared.settings.DayStartTimeSummaryProvider
 import com.theskillapp.skillapp.shared.settings.TimePickerPreference
 import dagger.hilt.android.AndroidEntryPoint
 import com.mikepenz.aboutlibraries.LibsBuilder
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.theskillapp.skillapp.BuildConfig
 import com.theskillapp.skillapp.ui.intro.FirstRunIntro
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class SettingsFragment : PreferenceFragmentCompat() {
@@ -32,7 +36,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
             true
         }
 
-        findPreference<Preference>("version")!!.summary = BuildConfig.VERSION_NAME
+        requireNotNull(findPreference<Preference>("version")).apply {
+            summary = BuildConfig.VERSION_NAME
+            setOnPreferenceClickListener {
+                checkForUpdates(this)
+                true
+            }
+        }
 
         setOnPreferenceClickedListener("local_backup", failIfPreferenceNotFound = true) {
             findNavController().navigateAnimated(R.id.shared_storage_backup_fragment_dest)
@@ -53,11 +63,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
 
         setOnPreferenceClickedListener("report_bug") {
-            openUri(Intent.ACTION_VIEW, R.string.report_bug_url, R.string.browser_not_found)
-        }
-
-        setOnPreferenceClickedListener("support_app") {
-            openUri(Intent.ACTION_VIEW, R.string.support_app_uri, R.string.browser_not_found)
+            openUri(Intent.ACTION_SENDTO, R.string.report_bug_uri, R.string.mail_app_not_found)
         }
 
         setOnPreferenceClickedListener("privacy_policy") {
@@ -70,6 +76,34 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
         setOnPreferenceClickedListener("oss_licences") { 
             LibsBuilder().start(requireContext())
+        }
+    }
+
+    private fun checkForUpdates(preference: Preference) {
+        preference.isEnabled = false
+        preference.setSummary(R.string.updates_checking)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                when (val result = GitHubUpdates.check(BuildConfig.VERSION_NAME)) {
+                    is UpdateResult.Available -> MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.updates_available)
+                        .setMessage(getString(R.string.updates_available_version, result.version))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.updates_open_release) { _, _ ->
+                            openUri(Intent.ACTION_VIEW, Uri.parse(GitHubUpdates.releasesPage), R.string.browser_not_found)
+                        }
+                        .show()
+                    UpdateResult.UpToDate -> showSnackbar(R.string.updates_up_to_date)
+                    UpdateResult.NoPublicRelease -> showSnackbar(R.string.updates_no_release)
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                showSnackbar(R.string.updates_failed)
+            } finally {
+                preference.summary = BuildConfig.VERSION_NAME
+                preference.isEnabled = true
+            }
         }
     }
 
@@ -87,13 +121,12 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun openUri(action: String, uriResId: Int, errorMessageResId: Int) {
-        val intent = Intent(action).apply {
-            data = Uri.parse(getString(uriResId))
-        }
+    private fun openUri(action: String, uriResId: Int, errorMessageResId: Int) =
+        openUri(action, Uri.parse(getString(uriResId)), errorMessageResId)
 
+    private fun openUri(action: String, uri: Uri, errorMessageResId: Int) {
         try {
-            startActivity(intent)
+            startActivity(Intent(action, uri))
         } catch (e: Exception) {
             showSnackbar(errorMessageResId)
         }

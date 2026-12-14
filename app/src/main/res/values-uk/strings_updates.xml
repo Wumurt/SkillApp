@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_checking">Перевіряємо оновлення на GitHub…</string>
+    <string name="updates_available">Доступне оновлення</string>
+    <string name="updates_available_version">На GitHub доступна версія SkillApp %1$s.</string>
+    <string name="updates_open_release">Відкрити реліз</string>
+    <string name="updates_up_to_date">Установлено останню версію.</string>
+    <string name="updates_no_release">На GitHub поки немає відкритого релізу.</string>
+    <string name="updates_failed">Не вдалося перевірити оновлення. Спробуйте пізніше.</string>
+</resources>

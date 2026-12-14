@@ -38,12 +38,12 @@
     <string name="settings">Settings</string>
     <string name="version">Version</string>
     <string name="privacy_policy">Privacy Policy</string>
-    <string name="privacy_policy_url" translatable="false">https://theskillapp.com/privacy</string>
+    <string name="privacy_policy_url" translatable="false">https://github.com/Wumurt/SkillApp#privacy</string>
     <string name="about">About</string>
     <string name="source_code">Source code</string>
-    <string name="source_code_url" translatable="false">https://github.com/Jaimies/SkillApp</string>
+    <string name="source_code_url" translatable="false">https://github.com/Wumurt/SkillApp</string>
     <string name="report_bug">Report a bug</string>
-    <string name="report_bug_url" translatable="false">https://github.com/Jaimies/SkillApp/issues/new</string>
+    <string name="report_bug_uri" translatable="false">mailto:drvarus4@gmail.com?subject=SkillApp%20bug%20report</string>
     <string name="open_source_licences">Open Source licences</string>
     <string name="theme">Theme</string>
     <string name="general">General</string>
@@ -58,7 +58,7 @@
     <string name="timers">Timers</string>
     <string name="drag_handle_label">Drag to reorder</string>
     <string name="contact_developer">Contact the developer</string>
-    <string name="mail_dev_uri" translatable="false">mailto:theskillapp@gmail.com</string>
+    <string name="mail_dev_uri" translatable="false">mailto:drvarus4@gmail.com</string>
     <string name="local_backup">Backup &amp; Restore</string>
     <string name="confirm_restore_backup">Restoring a backup will replace your current tracked data. Do you want to continue?</string>
     <string name="restore">Restore</string>
@@ -87,8 +87,6 @@
     <string name="intro_slide4_title">Backup your data</string>
     <string name="intro_slide4_description">Go to Settings\u00A0>\u00A0Backup &amp; Restore and choose which folder to store backups in</string>
     <string name="browser_not_found">No browser app found</string>
-    <string name="support_app_uri" translatable="false">https://www.buymeacoffee.com/skillapp</string>
-    <string name="support_app">Support SkillApp</string>
     <string name="got_it">Got it</string>
     <string name="reorder_skills">Reorder skills</string>
     <string name="done">Done</string>

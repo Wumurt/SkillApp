@@ -37,10 +37,6 @@
             android:icon="@drawable/ic_timer"
             android:defaultValue="false" />
 
-        <Preference
-            android:icon="@drawable/ic_heart"
-            android:key="support_app"
-            android:title="@string/support_app" />
     </PreferenceCategory>
 
     <PreferenceCategory

@@ -8,14 +8,15 @@ SkillApp is a native time-tracking application for Android that focuses on simpl
 * Organize related skills into groups
 * Various measurement units: Hours, Kilometers, Times, Pages, Reps, Steps, Calories
 * Set your goals and achieve them
-* See your productivity at a glance with statistics
+* See daily activity in a monthly heatmap and tap a day for its breakdown
+* Assign skill colors and see each skill's contribution in stacked statistics bars
 * Local backup into a folder of your choosing
 * Optional Google Drive sync across devices, with version history
 * Stay productive at any time of day with the Dark mode
 
 ## Install alongside the original
 
-This fork installs as `io.github.wumurt.skillapp`. Android keeps its data separate from the original SkillApp, which uses `com.theskillapp.skillapp`. [Original on F-Droid](https://f-droid.org/en/packages/com.theskillapp.skillapp/) · [Original releases](https://github.com/Jaimies/SkillApp/releases)
+This fork installs as `io.github.wumurt.skillapp`. Android keeps its data separate from the original SkillApp, which uses `com.theskillapp.skillapp`. [Fork releases](https://github.com/Wumurt/SkillApp/releases)
 
 To transfer your data, open **Settings > Backup & Restore** in the original app and save a backup in a shared folder such as **Documents**. Install the fork alongside the original, open **Settings > Backup & Restore**, select the same folder and tap **Restore**. Check your skills and history in the fork before removing the original.
 
@@ -58,4 +59,14 @@ The fork's release certificate has SHA-1 `81:02:4D:09:72:76:64:63:4D:54:A4:89:64
 
 Drive sync stores skills, groups, history and statistics in SkillApp's private app folder on your Google Drive. Active timers and preferences stay on the device. [Drive app data](https://developers.google.com/workspace/drive/api/guides/appdata)
 
+## Updates
 
+Tap **Settings > About > Version** to check the latest public stable release. When a newer version is available, SkillApp offers to open its release page. Release tags use the format `vMAJOR.MINOR.PATCH`, for example `v4.5.0`.
+
+## Privacy
+
+SkillApp stores your activity on your device. If you connect Google Drive, it sends your skills, groups, history and statistics to the app's private folder in your Google account. When you tap **Version**, SkillApp contacts GitHub to check for releases. The update request contains the installed version and sends no activity data.
+
+## Acknowledgments
+
+Thanks to Max Poliakov for creating the original SkillApp and publishing its source. [Original SkillApp](https://github.com/Jaimies/SkillApp) · [F-Droid](https://f-droid.org/en/packages/com.theskillapp.skillapp/)
