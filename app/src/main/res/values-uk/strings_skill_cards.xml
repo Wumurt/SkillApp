@@ -3,5 +3,5 @@
     <string name="skill_card_style">Оформлення навичок</string>
     <string name="skill_card_fill">Заливка</string>
     <string name="skill_card_highlight">Підсвічування</string>
-    <string name="skill_card_original">Як зараз</string>
+    <string name="skill_card_original">Стандартний</string>
 </resources>

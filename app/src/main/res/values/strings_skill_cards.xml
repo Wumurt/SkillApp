@@ -3,7 +3,7 @@
     <string name="skill_card_style">Skill card appearance</string>
     <string name="skill_card_fill">Fill</string>
     <string name="skill_card_highlight">Highlight</string>
-    <string name="skill_card_original">Original</string>
+    <string name="skill_card_original">Standard</string>
     <string-array name="skill_card_style_entries">
         <item>@string/skill_card_fill</item>
         <item>@string/skill_card_highlight</item>

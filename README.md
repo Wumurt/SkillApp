@@ -19,7 +19,7 @@ The screenshots show SkillApp 4.8.0 with a year of synthetic activity covering E
 | Skills and timers | Colour-coded statistics |
 | :---: | :---: |
 | <a href="docs/screenshots/skills.webp"><img src="docs/screenshots/skills.webp" alt="The Skills screen with differently coloured cards for English, Reading, and Sketching" width="280"></a> | <a href="docs/screenshots/statistics.webp"><img src="docs/screenshots/statistics.webp" alt="Daily stacked bars and an all-time breakdown with a different colour for each skill" width="280"></a> |
-| Set a goal, start a timer, or log activity manually. Choose a colour for each skill and select **Highlight**, **Fill**, or **Original** for the cards. | Compare daily totals in the stacked chart and see how much each skill contributed. |
+| Set a goal, start a timer, or log activity manually. Choose a colour for each skill and select **Highlight**, **Fill**, or **Standard** for the cards. | Compare daily totals in the stacked chart and see how much each skill contributed. |
 
 | Monthly activity | Last 365 days |
 | :---: | :---: |
