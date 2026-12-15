@@ -56,7 +56,7 @@ internal class DisplayDateTime(
         DateStyle.Iso -> pattern("MM-dd")
         DateStyle.DayFirst -> pattern("dd.MM")
         DateStyle.MonthFirst -> pattern("MM/dd")
-        DateStyle.Localized -> pattern("d MMM")
+        DateStyle.Localized -> pattern("d\nMMM")
     }
     private val monthFormatter = when (dateStyle) {
         DateStyle.Iso -> pattern("uuuu-MM")
@@ -64,11 +64,13 @@ internal class DisplayDateTime(
         DateStyle.MonthFirst -> pattern("MM/uuuu")
         DateStyle.Localized -> pattern("LLLL uuuu")
     }
+    private val shortMonthFormatter = if (dateStyle == DateStyle.Localized) pattern("MMM\nuu") else monthFormatter
     private val timeFormatter = pattern(if (use24Hours) "HH:mm" else "h:mm a")
     private val timeWithSeconds = pattern(if (use24Hours) "HH:mm:ss" else "h:mm:ss a")
 
     fun date(value: LocalDate): String = dateFormatter.format(value)
     fun shortDate(value: LocalDate): String = shortDateFormatter.format(value)
+    fun shortMonth(value: LocalDate): String = shortMonthFormatter.format(value)
     fun month(value: LocalDate): String = monthFormatter.format(value)
     fun time(value: LocalTime): String = timeFormatter.format(value)
     fun dateTime(value: LocalDateTime): String = "${date(value.toLocalDate())} ${timeWithSeconds.format(value.toLocalTime())}"

@@ -1,5 +1,8 @@
 package com.theskillapp.skillapp.shared.time
 
+import com.theskillapp.skillapp.model.formatter.daterange.DayFormatter
+import com.theskillapp.skillapp.model.formatter.daterange.MonthFormatter
+import com.theskillapp.skillapp.model.formatter.daterange.WeekFormatter
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import java.time.LocalDate
@@ -19,6 +22,7 @@ class DisplayDateTimeTest : FunSpec({
         display.date(date) shouldBe "2026-12-14"
         display.shortDate(date) shouldBe "12-14"
         display.month(date) shouldBe "2026-12"
+        MonthFormatter.axisLabel(date, display) shouldBe "2026-12"
         display.time(time) shouldBe "19:45"
         display.dateTime(date.atTime(time)) shouldBe "2026-12-14 19:45:28"
         display.dateInputFormat()!!.parse("2026-12-14") shouldBe Date.from(date.atStartOfDay().toInstant(ZoneOffset.UTC))
@@ -42,5 +46,14 @@ class DisplayDateTimeTest : FunSpec({
         ClockStyle.Device.uses24Hours(false) shouldBe false
         ClockStyle.Device.uses24Hours(true) shouldBe true
         ClockStyle.TwelveHour.uses24Hours(true) shouldBe false
+    }
+
+    test("localized chart dates put the day above the abbreviated month") {
+        val display = DisplayDateTime(DateStyle.Localized, true, Locale.forLanguageTag("ru-RU"))
+        val december = LocalDate.of(2026, 12, 12)
+        DayFormatter.axisLabel(december, display) shouldBe "12\nдек."
+        WeekFormatter.axisLabel(december, display) shouldBe "12\nдек."
+        MonthFormatter.axisLabel(december, display) shouldBe "дек.\n26"
+        display.date(december).contains('\n') shouldBe false
     }
 })
