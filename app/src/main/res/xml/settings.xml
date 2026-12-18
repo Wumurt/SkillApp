@@ -24,7 +24,7 @@
             app:useSimpleSummaryProvider="true" />
 
         <ListPreference
-            android:defaultValue="Iso"
+            android:defaultValue="Original"
             android:entries="@array/display_date_entries"
             android:entryValues="@array/display_date_values"
             android:key="display_date_style"
@@ -32,7 +32,7 @@
             app:useSimpleSummaryProvider="true" />
 
         <ListPreference
-            android:defaultValue="Iso"
+            android:defaultValue="Original"
             android:entries="@array/display_clock_entries"
             android:entryValues="@array/display_clock_values"
             android:icon="@drawable/ic_clock"

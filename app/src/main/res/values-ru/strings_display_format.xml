@@ -2,11 +2,13 @@
 <resources>
     <string name="display_date_format">Формат даты</string>
     <string name="display_time_format">Формат времени</string>
-    <string name="display_date_iso">ISO (2026-12-14)</string>
+    <string name="display_date_original">Как в оригинале (Сегодня, Вчера)</string>
+    <string name="display_date_iso">Год, месяц, день (2026-12-14)</string>
     <string name="display_date_day_first">Сначала день (14.12.2026)</string>
     <string name="display_date_month_first">Сначала месяц (12/14/2026)</string>
-    <string name="display_date_localized">Язык устройства</string>
-    <string name="display_clock_iso">ISO (19:45)</string>
-    <string name="display_clock_twelve_hour">12 часов (7:45 PM)</string>
-    <string name="display_clock_device">Настройка устройства</string>
+    <string name="display_date_localized">Формат даты Android</string>
+    <string name="display_clock_original">Как в оригинале (24-часовой формат)</string>
+    <string name="display_clock_iso">24-часовой (19:45)</string>
+    <string name="display_clock_twelve_hour">12-часовой (7:45 PM)</string>
+    <string name="display_clock_device">Формат времени Android</string>
 </resources>

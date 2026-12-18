@@ -4,4 +4,5 @@ import java.time.LocalDate
 
 interface DateFormatter {
     fun format(date: LocalDate?): String
+    fun formatRangeEndpoint(date: LocalDate): String
 }

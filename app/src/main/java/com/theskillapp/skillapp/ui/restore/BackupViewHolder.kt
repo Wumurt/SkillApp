@@ -39,7 +39,7 @@ class BackupViewHolder @AssistedInject constructor(
     private val _backup = MutableLiveData<Backup>()
     val backup: LiveData<Backup> get() = _backup
 
-    val backupCreationDate = backup.map { backup -> itemView.context.displayDateTime.dateTime(backup.creationDate) }
+    val backupCreationDate = backup.map { backup -> itemView.context.displayDateTime.backupDateTime(backup.creationDate) }
 
     init {
         binding.viewHolder = this

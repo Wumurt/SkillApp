@@ -28,7 +28,7 @@ The screenshots show SkillApp 4.8.0 with a year of synthetic activity covering E
 
 - **Flexible tracking.** Track hours, distance, repetitions, pages, steps, weight, calories, or simple counts. Group related skills and choose colours from the palette or enter your own.
 - **Backups and sync.** Keep a local backup in a folder you choose, or sync across devices through Google Drive with version history.
-- **Display options.** Choose light or dark mode and set the date and clock formats independently. ISO is the default, with dates such as `2026-12-14` and time such as `19:45`.
+- **Display options.** Choose light or dark mode and set the date and clock formats independently. The defaults match the original SkillApp: history uses relative dates such as **Today** and **Yesterday**, displayed times use a 24-hour clock, and the time picker follows Android. Numeric and device-based formats are also available.
 
 ## Install and transfer data
 

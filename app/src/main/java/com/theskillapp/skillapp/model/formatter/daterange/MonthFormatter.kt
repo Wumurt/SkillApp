@@ -12,7 +12,7 @@ object MonthFormatter : DateRangeFormatter() {
     override val interval = StatisticInterval.Monthly
     override val currentDateRangeStringResId = R.string.this_month
 
-    override fun axisLabel(date: LocalDate, display: DisplayDateTime) = display.shortMonth(date)
+    override fun axisLabel(date: LocalDate, display: DisplayDateTime) = display.monthAxisLabel(date)
 
     override fun _format(range: ClosedRange<LocalDate>, dateFormatter: DateFormatter, context: Context): String {
         return context.displayDateTime.month(range.start)

@@ -11,7 +11,7 @@ object DayFormatter : DateRangeFormatter() {
     override val interval = StatisticInterval.Daily
     override val currentDateRangeStringResId = R.string.today
 
-    override fun axisLabel(date: LocalDate, display: DisplayDateTime) = display.shortDate(date)
+    override fun axisLabel(date: LocalDate, display: DisplayDateTime) = display.dayAxisLabel(date)
 
     override fun _format(range: ClosedRange<LocalDate>, dateFormatter: DateFormatter, context: Context) : String{
         return dateFormatter.format(range.start)

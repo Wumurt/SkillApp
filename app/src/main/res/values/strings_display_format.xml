@@ -2,31 +2,37 @@
 <resources>
     <string name="display_date_format">Date format</string>
     <string name="display_time_format">Time format</string>
-    <string name="display_date_iso">ISO (2026-12-14)</string>
+    <string name="display_date_original">Original (Today, Yesterday)</string>
+    <string name="display_date_iso">Year, month, day (2026-12-14)</string>
     <string name="display_date_day_first">Day first (14.12.2026)</string>
     <string name="display_date_month_first">Month first (12/14/2026)</string>
-    <string name="display_date_localized">Device language</string>
-    <string name="display_clock_iso">ISO (19:45)</string>
-    <string name="display_clock_twelve_hour">12-hour (7:45 PM)</string>
-    <string name="display_clock_device">Device setting</string>
+    <string name="display_date_localized">Device date format</string>
+    <string name="display_clock_original">Original (24-hour display)</string>
+    <string name="display_clock_iso">24-hour clock (19:45)</string>
+    <string name="display_clock_twelve_hour">12-hour clock (7:45 PM)</string>
+    <string name="display_clock_device">Device clock format</string>
     <string-array name="display_date_entries">
+        <item>@string/display_date_original</item>
         <item>@string/display_date_iso</item>
         <item>@string/display_date_day_first</item>
         <item>@string/display_date_month_first</item>
         <item>@string/display_date_localized</item>
     </string-array>
     <string-array name="display_date_values" translatable="false">
+        <item>Original</item>
         <item>Iso</item>
         <item>DayFirst</item>
         <item>MonthFirst</item>
         <item>Localized</item>
     </string-array>
     <string-array name="display_clock_entries">
+        <item>@string/display_clock_original</item>
         <item>@string/display_clock_iso</item>
         <item>@string/display_clock_twelve_hour</item>
         <item>@string/display_clock_device</item>
     </string-array>
     <string-array name="display_clock_values" translatable="false">
+        <item>Original</item>
         <item>Iso</item>
         <item>TwelveHour</item>
         <item>Device</item>

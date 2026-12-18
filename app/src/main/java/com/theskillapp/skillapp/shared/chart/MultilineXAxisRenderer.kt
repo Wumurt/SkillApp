@@ -20,23 +20,32 @@ class MultilineXAxisRenderer(
         chart.getTransformer(YAxis.AxisDependency.LEFT)
     )
 
+    private var previousLabelRight = Float.NEGATIVE_INFINITY
+
+    override fun renderAxisLabels(canvas: Canvas) {
+        previousLabelRight = Float.NEGATIVE_INFINITY
+        super.renderAxisLabels(canvas)
+    }
+
     override fun drawLabel(
-        c: Canvas?,
+        c: Canvas,
         formattedLabel: String,
         x: Float,
         y: Float,
-        anchor: MPPointF?,
-        angleDegrees: Float
+        anchor: MPPointF,
+        angleDegrees: Float,
     ) {
-        val line = formattedLabel.split("\n").toTypedArray()
-        Utils.drawXAxisValue(c, line[0], x, y, mAxisLabelPaint, anchor, angleDegrees)
+        val lines = formattedLabel.split('\n')
+        val width = lines.maxOf(mAxisLabelPaint::measureText)
+        val left = x - width * anchor.x
+        val right = left + width
+        val gap = Utils.convertDpToPixel(4f)
+        if (left < 0f || right > mViewPortHandler.chartWidth || left < previousLabelRight + gap) return
 
-        if (line.size == 1) return
-
-        Utils.drawXAxisValue(
-            c,
-            line[1], x, y + mAxisLabelPaint.textSize, mAxisLabelPaint, anchor, angleDegrees
-        )
+        lines.forEachIndexed { index, line ->
+            Utils.drawXAxisValue(c, line, x, y + index * mAxisLabelPaint.fontSpacing,
+                mAxisLabelPaint, anchor, angleDegrees)
+        }
+        previousLabelRight = right
     }
 }
-

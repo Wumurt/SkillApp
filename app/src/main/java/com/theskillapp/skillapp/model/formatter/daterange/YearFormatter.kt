@@ -12,7 +12,7 @@ object YearFormatter : DateRangeFormatter() {
     override val currentDateRangeStringResId = R.string.this_year
 
     override fun axisLabel(date: LocalDate, display: DisplayDateTime): String {
-        return date.year.toString()
+        return "${date.year}\n"
     }
 
     override fun _format(range: ClosedRange<LocalDate>, dateFormatter: DateFormatter, context: Context): String {

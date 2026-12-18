@@ -11,13 +11,13 @@ object WeekFormatter : DateRangeFormatter() {
     override val interval = StatisticInterval.Weekly
     override val currentDateRangeStringResId = R.string.this_week
 
-    override fun axisLabel(date: LocalDate, display: DisplayDateTime) = display.shortDate(date)
+    override fun axisLabel(date: LocalDate, display: DisplayDateTime) = display.dayAxisLabel(date)
 
     override fun _format(range: ClosedRange<LocalDate>, dateFormatter: DateFormatter, context: Context): String {
         return context.getString(
             R.string.date_range,
-            dateFormatter.format(range.start),
-            dateFormatter.format(range.endInclusive),
+            dateFormatter.formatRangeEndpoint(range.start),
+            dateFormatter.formatRangeEndpoint(range.endInclusive),
         )
     }
 }
