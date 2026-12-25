@@ -72,8 +72,7 @@ class MainActivity : AppCompatActivity(),
         AppUpdatePrompt(this, binding.snackbarRoot, appUpdates)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { driveSync.automatic() }
-                driveSync.watchLocalChanges()
+                driveSync.automatic()
             }
         }
     }

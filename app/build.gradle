@@ -165,6 +165,7 @@ dependencies {
     testImplementation testFixtures(project(":domain"))
 
     androidTestImplementation project(":sharedTest")
+    androidTestImplementation "androidx.work:work-testing:$Versions.workManager"
     androidTestImplementation 'tools.fastlane:screengrab:2.1.1'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test:runner:1.6.2'

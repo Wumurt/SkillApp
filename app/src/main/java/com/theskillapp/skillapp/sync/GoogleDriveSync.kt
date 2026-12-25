@@ -2,17 +2,17 @@ package com.theskillapp.skillapp.sync
 
 import android.content.Context
 import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.theskillapp.skillapp.data.backup.DBBackupData
 import com.theskillapp.skillapp.data.backup.DBSyncStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -47,17 +47,17 @@ internal class GoogleDriveSync @Inject constructor(
     private val mutableState = MutableStateFlow(DriveSyncState(preferences.getString(ACCOUNT, null)))
     val state = mutableState.asStateFlow()
 
-    @OptIn(FlowPreview::class)
-    suspend fun watchLocalChanges() {
+    suspend fun watchLocalChanges(enqueue: () -> Unit) {
         state.map { it.account }.distinctUntilChanged().collectLatest { account ->
             if (account != null) {
-                store.changes().debounce(1_500).collect { automatic(onlyIfLocalChanged = true) }
+                // Room emits all tables on subscription, including when a worker starts the app.
+                store.changes().drop(1).collect { enqueue() }
             }
         }
     }
 
-    suspend fun automatic(onlyIfLocalChanged: Boolean = false) = mutex.withLock {
-        val email = state.value.account ?: return@withLock
+    suspend fun automatic(onlyIfLocalChanged: Boolean = false): DriveSyncStatus? = mutex.withLock {
+        val email = state.value.account ?: return@withLock null
         runSync(onlyIfLocalChanged) {
             val result = access.authorize(email)
             val token = result.accessToken?.takeUnless { result.hasResolution() || it.isBlank() }
@@ -117,30 +117,36 @@ internal class GoogleDriveSync @Inject constructor(
         mutableState.value = state.value.copy(status = status, history = result.history)
     }
 
-    private suspend fun runSync(onlyIfLocalChanged: Boolean = false, operation: suspend () -> Unit) {
+    private suspend fun runSync(onlyIfLocalChanged: Boolean = false, operation: suspend () -> Unit): DriveSyncStatus? {
         val previous = state.value.status
-        try {
+        return try {
             withContext(Dispatchers.IO) {
                 if (onlyIfLocalChanged && SyncSnapshot(store.read()).fingerprint == preferences.getString(BASE, null)) {
-                    return@withContext
+                    return@withContext null
                 }
                 setStatus(DriveSyncStatus.Working)
                 operation()
+                state.value.status
             }
         } catch (error: CancellationException) {
             if (state.value.status == DriveSyncStatus.Working) setStatus(previous)
             throw error
         } catch (_: DriveAuthorizationExpired) {
             setStatus(DriveSyncStatus.NeedsAuthorization)
-        } catch (_: ApiException) {
-            setStatus(DriveSyncStatus.NeedsAuthorization)
+        } catch (error: ApiException) {
+            when (error.statusCode) {
+                CommonStatusCodes.NETWORK_ERROR, CommonStatusCodes.TIMEOUT, CommonStatusCodes.INTERNAL_ERROR ->
+                    setStatus(DriveSyncStatus.Failed)
+                else -> setStatus(DriveSyncStatus.NeedsAuthorization)
+            }
         } catch (_: Exception) {
             setStatus(DriveSyncStatus.Failed)
         }
     }
 
-    private fun setStatus(status: DriveSyncStatus) {
+    private fun setStatus(status: DriveSyncStatus): DriveSyncStatus {
         mutableState.value = state.value.copy(status = status)
+        return status
     }
 
     private companion object {

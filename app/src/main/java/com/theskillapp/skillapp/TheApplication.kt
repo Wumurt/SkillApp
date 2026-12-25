@@ -7,13 +7,17 @@ import androidx.work.Configuration
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ListenableWorker
-import androidx.work.NetworkType
 import androidx.work.WorkRequest.Companion.DEFAULT_BACKOFF_DELAY_MILLIS
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.theskillapp.skillapp.data.backup.worker.LocalBackupWorker
+import com.theskillapp.skillapp.domain.di.ApplicationScope
 import com.theskillapp.skillapp.shared.extensions.setupTheme
+import com.theskillapp.skillapp.sync.DriveSyncWorker
+import com.theskillapp.skillapp.sync.GoogleDriveSync
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import java.time.Duration
 import java.util.concurrent.TimeUnit.MILLISECONDS
 import javax.inject.Inject
@@ -26,10 +30,19 @@ open class TheApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var workManager: WorkManager
 
+    @Inject @ApplicationScope
+    lateinit var applicationScope: CoroutineScope
+
+    @Inject
+    internal lateinit var driveSync: GoogleDriveSync
+
     override fun onCreate() {
         super.onCreate()
         setupTheme()
         setupBackupWorker()
+        applicationScope.launch {
+            driveSync.watchLocalChanges { DriveSyncWorker.enqueue(workManager) }
+        }
     }
 
     override val workManagerConfiguration get() = Configuration.Builder()

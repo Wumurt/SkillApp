@@ -42,7 +42,7 @@ SkillApp checks for stable releases while the app is open, at most once every 12
 
 ## Google Drive sync
 
-Open **Settings > Google Drive sync**, connect your Google account, and approve access. Use the same account on each device. SkillApp syncs when you open the app, after edits while the app is open, and when you tap **Sync now**. Use **Version history** to resolve overlapping changes.
+Open **Settings > Google Drive sync**, connect your Google account, and approve access. Use the same account on each device. SkillApp checks Drive when you open the app and queues edits for background sync, even if you leave the app right after saving. If you are offline, Android waits for a connection. Background restrictions can delay the upload. Tap **Sync now** to check immediately or use **Version history** to resolve overlapping changes.
 
 ## Build
 

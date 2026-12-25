@@ -1,6 +1,9 @@
 package com.theskillapp.skillapp.sync
 
+import android.content.Context
+import android.content.SharedPreferences
 import com.theskillapp.skillapp.data.backup.DBBackupData
+import com.theskillapp.skillapp.data.backup.DBSyncStore
 import com.theskillapp.skillapp.data.backup.DBSyncStore.ApplyResult
 import com.theskillapp.skillapp.data.group.DBGroup
 import com.theskillapp.skillapp.data.records.DBRecord
@@ -9,10 +12,56 @@ import com.theskillapp.skillapp.data.stats.DBStatistic
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import java.time.Instant
 import java.time.LocalDate
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SnapshotSyncEngineTest : FunSpec({
+    test("the last edit is queued before the screen closes and reaches the next device") {
+        runTest {
+            val drive = MemoryDrive()
+            val first = MemoryDevice(initial)
+            val second = MemoryDevice(initial)
+            val common = drive.publish(SyncSnapshot(initial), emptySet()).fingerprint
+            val changes = MutableSharedFlow<Set<String>>(replay = 1)
+            changes.emit(setOf("skills", "records", "stats", "groups"))
+            val preferences = mockk<SharedPreferences> {
+                every { getString("account", null) } returns "user@example.com"
+            }
+            val context = mockk<Context> { every { getSharedPreferences(any(), any()) } returns preferences }
+            val store = mockk<DBSyncStore> { every { changes() } returns changes }
+            val sync = GoogleDriveSync(context, mockk(), store)
+            val queue = mutableListOf<suspend () -> Unit>()
+            val watcher = launch {
+                sync.watchLocalChanges { queue.add { SnapshotSyncEngine(first, drive).sync(common) } }
+            }
+            runCurrent()
+            queue.size shouldBe 0
+
+            first.data = initial.withRecord(1, 1, 10)
+            changes.emit(setOf("records", "stats", "skills"))
+            runCurrent()
+            watcher.cancelAndJoin()
+            queue.size shouldBe 1
+            queue.single().invoke()
+
+            val downloaded = SnapshotSyncEngine(second, drive).sync(common)
+            second.data shouldBe first.data
+            second.data = second.data.withRecord(2, 2, 40)
+            SnapshotSyncEngine(second, drive).sync(downloaded.history.localFingerprint).result shouldBe SyncResult.Synced
+            SnapshotSyncEngine(first, drive).sync(downloaded.history.localFingerprint).result shouldBe SyncResult.Synced
+            first.data shouldBe initial.withRecord(1, 1, 10).withRecord(2, 2, 40)
+        }
+    }
+
     test("a new device downloads the existing data and changes travel back to the first device") {
         val drive = MemoryDrive()
         val first = MemoryDevice(initial)
